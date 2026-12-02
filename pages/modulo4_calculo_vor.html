@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 4 — Cálculo de Vorticidade Relativa (VOR) no TRACK 1.5.4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Caixas de Código */
+    .cmd-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.86rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr.section-row td {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    .line-num {
+      font-family: "Fira Code", Consolas, monospace;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      width: 76px;
+    }
+    .val-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #4ade80;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .desc-main { font-weight: 600; color: #0f172a; display: block; }
+    .desc-sub { color: var(--muted); font-size: 0.83rem; display: block; margin-top: 2px; }
+
+    /* Gerador Interativo */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      color: #4ade80;
+      max-height: 440px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+    }
+    .search-bar {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+      .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  
+  </style>
+</head>
+<body>
+    <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">
+  ← Voltar</a>
+  <div class="container">
+    <h1>MÓDULO 4 — CÁLCULO DE VORTICIDADE RELATIVA (VOR)</h1>
+    <p class="subtitle">Derivação de Vorticidade via B-Splines a partir das Componentes do Vento (<code class="inline">U</code> e <code class="inline">V</code>)</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Execução &amp; Fluxo no Terminal</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Mapeamento Linha a Linha (36 linhas)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Gerador Interativo (calcvor.in)</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: EXECUÇÃO & FLUXO NO TERMINAL                                   -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>Antes de realizar a filtragem espectral e o rastreamento de sistemas sinóticos (como ciclones extratropicais e vórtices ciclônicos), calculamos o campo de <strong>vorticidade relativa</strong> (<code class="inline">VOR</code>) diretamente no TRACK utilizando superfícies interpolantes <strong>B-spline</strong> a partir dos arquivos NetCDF de vento zonal (<code class="inline">U</code>) e meridional (<code class="inline">V</code>).</p>
+
+      <div class="callout">
+        <strong>Por que calcular a vorticidade dentro do TRACK em vez de diferenças finitas simples?</strong><br>
+        O TRACK utiliza o pacote <code class="inline">SMOOPY</code> para ajustar superfícies B-spline bicúbicas contínuas sobre os campos de <code class="inline">U</code> e <code class="inline">V</code> (com faixa de sobreposição longitudinal — <em>wrap-around</em> — para evitar descontinuidades no meridiano de Greenwich) e calcula analiticamente as derivadas espaciais, reduzindo ruídos de grade antes da decomposição espectral.
+      </div>
+
+      <h2>1.1. Comando de Execução Direta (Modo Interativo ou Batch)</h2>
+      <p>Dentro do diretório raiz <code class="inline">~/TRACK-1.5.4</code>, o cálculo é disparado apontando o arquivo <code class="inline">U</code> no parâmetro <code class="inline">-i</code> (o caminho é relativo à pasta <code class="inline">indat/</code>) e um rótulo de identificação no parâmetro <code class="inline">-f</code>:</p>
+
+      <h3>Opção A — Execução Automatizada via Arquivo <code class="inline">.in</code> (Recomendado)</h3>
+      <p>Após gerar o arquivo <code class="inline">calcvor.in</code> na <strong>Aba 3</strong>, execute em uma única linha:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i wind/ERA5_U800_JJA_2002.nc -f calcvor &lt; calcvor.in</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h3>Opção B — Execução Manual Interativa</h3>
+      <p>Caso queira responder às 36 perguntas manualmente no terminal:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i wind/ERA5_U800_JJA_2002.nc -f calcvor</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>1.2. Dicas Importantes Observadas no Processamento</h2>
+
+      <div class="warning">
+        <strong>1. Remoção dos polos na grade ERA5 (<code class="inline">1440 × 721</code> → <code class="inline">1440 × 719</code>):</strong><br>
+        A grade regular de <code class="inline">0.25°</code> do ERA5 possui 721 pontos em latitude (<code class="inline">-90°</code> a <code class="inline">+90°</code>), incluindo exatamente os polos Norte e Sul. Como a projeção Plate Carrée possui singularidade geométrica nos polos (<code class="inline">cos(±90°) = 0</code>), respondemos <code class="inline">y</code> para manter o Equador e <code class="inline">n</code> para excluir ambos os polos, resultando em <code class="inline">1440 × 719</code> pontos (<code class="inline">-89.75°</code> a <code class="inline">+89.75°</code>).
+      </div>
+
+      <div class="warning">
+        <strong>2. Truque do Frame Final (<code class="inline">1000</code>) para séries sazonais:</strong><br>
+        Ao informar o intervalo de frames (<code class="inline">start = 1</code>, <code class="inline">rate = 1</code>, <code class="inline">end = 1000</code>), você não precisa contar previamente se o trimestre tem 360, 364 ou 368 passos de tempo. O TRACK processa todos os frames disponíveis (ex: 368 frames em JJA), detecta automaticamente o fim do arquivo no frame 369 (<code class="inline">NetCDF: Index exceeds dimension bound / End of File</code>) e encerra a leitura com segurança.
+      </div>
+
+      <h2>1.3. Saída Esperada e Organização do Arquivo Gerado</h2>
+      <p>Ao final do processamento dos frames, o terminal exibirá o resumo total e voltará ao menu de rotinas (onde digitamos <code class="inline">0</code> para sair):</p>
+
+      <div class="output-box">Frame 368, time 2202.000000 of Variable 4, U component of wind
+Frame 368, time 2202.000000 of Variable 4, V component of wind
+surfit.c ier = -1 residual = 1.891746e-24
+surfit.c ier = -1 residual = 2.201104e-24
+****INFORMATION****, there are 368 frames of speed or vorticity.</div>
+
+      <div class="success">
+        <strong>Onde o arquivo é salvo?</strong><br>
+        O arquivo binário de vorticidade <code class="inline">ERA5_VOR800_JJA2002.dat</code> é gravado diretamente no diretório onde o comando foi executado (ou em <code class="inline">outdat/</code>, dependendo do prefixo informado). Mova-o ou crie um link simbólico dentro de <code class="inline">indat/</code> (ex: <code class="inline">indat/vor/ERA5_VOR800_JJA2002.dat</code>) para utilizá-lo na etapa seguinte de <strong>filtragem espectral (T42)</strong>.
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: MAPEAMENTO LINHA A LINHA (36 LINHAS)                           -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <p>Abaixo está o mapeamento completo das <strong>36 linhas de resposta</strong> utilizadas na rotina de cálculo de vorticidade (<code class="inline">calcvor.in</code>), com as perguntas traduzidas para o português e a justificativa técnica de cada parâmetro.</p>
+
+      <input type="text" class="search-bar" placeholder="Buscar etapa ou parâmetro (ex: NetCDF, polo, B-spline, wrap, SMOOPY)..." onkeyup="filtrarTabela('tbl-calcvor', this.value)">
+
+      <table id="tbl-calcvor">
+        <thead>
+          <tr><th>Linha</th><th>Resposta</th><th>Pergunta do TRACK (em Português) &amp; Explicação</th></tr>
+        </thead>
+        <tbody>
+          <tr class="section-row"><td colspan="3">Bloco A — Leitura do Arquivo NetCDF Inicial e Ajuste de Grade (Linhas 1 a 16)</td></tr>
+          <tr><td class="line-num">Linha 1</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja carregar um mapa de países ('y' ou 'n')?</span><span class="desc-sub">'n' para processamento sem interface gráfica.</span></td></tr>
+          <tr><td class="line-num">Linha 2</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Deseja usar uma inicialização existente ('0' para não, '1' para sim)?</span><span class="desc-sub">'0' cria uma nova configuração de grade (<code class="inline">initial.calcvor</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 3</td><td><span class="val-badge">4</span></td><td><span class="desc-main">Qual é o formato dos dados de entrada?</span><span class="desc-sub">'4' = formato NetCDF (<code class="inline">.nc</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 4</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Imprimir informações resumidas do cabeçalho do arquivo ('y' ou 'n')?</span><span class="desc-sub">'n' mantém a saída do terminal limpa.</span></td></tr>
+          <tr><td class="line-num">Linha 5</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Usar IDs numéricos do NetCDF ('0') ou nomes de variáveis e valores de dimensão ('1')?</span><span class="desc-sub">'1' identifica automaticamente as variáveis (<code class="inline">u</code>, <code class="inline">v</code>) e o nível isobárico (<code class="inline">800 hPa</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 6</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Os dados estão organizados segundo a convenção COARDS ('y' ou 'n')?</span><span class="desc-sub">'y' — arquivos ERA5 convertidos via CDO seguem o padrão COARDS.</span></td></tr>
+          <tr><td class="line-num">Linha 7</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja transladar a grade em longitude ('y' ou 'n')?</span><span class="desc-sub">'n' mantém a grade original <code class="inline">0°</code> a <code class="inline">359.75°</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 8</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Os dados contêm o Equador; deseja mantê-lo ('y' ou 'n')?</span><span class="desc-sub">'y' preserva a linha equatorial (<code class="inline">0°</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 9</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Os dados contêm o Polo Sul (SH pole); deseja mantê-lo ('y' ou 'n')?</span><span class="desc-sub">'n' remove <code class="inline">-90°</code> para evitar singularidade na derivada meridional.</span></td></tr>
+          <tr><td class="line-num">Linha 10</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Os dados contêm o Polo Norte (NH pole); deseja mantê-lo ('y' ou 'n')?</span><span class="desc-sub">'n' remove <code class="inline">+90°</code> (grade passa de <code class="inline">1440×721</code> para <code class="inline">1440×719</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 11</td><td><span class="val-badge">n</span></td><td><span class="desc-main">A grade atual é global mas não periódica; deseja torná-la periódica ('y' ou 'n')?</span><span class="desc-sub">'n' nesta etapa (o fechamento longitudinal será feito pelo parâmetro de <em>wrap-around</em> na Linha 33).</span></td></tr>
+          <tr><td class="line-num">Linha 12</td><td><span class="val-badge">g</span></td><td><span class="desc-main">Qual norma de distância é necessária: euclidiana ('e') ou geodésica ('g')?</span><span class="desc-sub">'g' = geodésica sobre a esfera terrestre.</span></td></tr>
+          <tr><td class="line-num">Linha 13</td><td><span class="val-badge">n</span></td><td><span class="desc-main">É necessária uma projeção cartográfica diferente de Plate Carrée ('y' ou 'n')?</span><span class="desc-sub">'n' mantém a grade regular lat-long nativa do ERA5.</span></td></tr>
+          <tr><td class="line-num">Linha 14–15</td><td><span class="val-badge">1 / 1440</span></td><td><span class="desc-main">Defina a área de busca em índices de grade na direção X (<code class="inline">X_ini</code> e <code class="inline">X_fim</code>)</span><span class="desc-sub">Abrange todas as 1440 longitudes (<code class="inline">0.0°</code> a <code class="inline">359.75°</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 16–17</td><td><span class="val-badge">1 / 719</span></td><td><span class="desc-main">Defina a área de busca em índices de grade na direção Y (<code class="inline">Y_ini</code> e <code class="inline">Y_fim</code>)</span><span class="desc-sub">Abrange todas as 719 latitudes após exclusão dos polos (<code class="inline">-89.75°</code> a <code class="inline">+89.75°</code>).</span></td></tr>
+
+          <tr class="section-row"><td colspan="3">Bloco B — Seleção da Rotina de Vorticidade e Arquivos U / V (Linhas 18 a 31)</td></tr>
+          <tr><td class="line-num">Linha 18</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Deseja utilizar rotinas de análise/conversão/cálculo de vorticidade ('y' ou 'n')?</span><span class="desc-sub">'y' abre o menu de utilitários matemáticos do TRACK.</span></td></tr>
+          <tr><td class="line-num">Linha 19</td><td><span class="val-badge">12</span></td><td><span class="desc-main">Qual rotina de análise deseja utilizar?</span><span class="desc-sub">Opção <code class="inline">12</code> = calcular vorticidade, EKE ou velocidade do vento a partir das componentes.</span></td></tr>
+          <tr><td class="line-num">Linha 20</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Calcular vorticidade usando B-splines ('0') ou diferenças finitas ('1')?</span><span class="desc-sub">'0' = ajuste analítico por B-splines (mais suave e preciso).</span></td></tr>
+          <tr><td class="line-num">Linha 21</td><td><span class="val-badge">2</span></td><td><span class="desc-main">Qual grandeza calcular?</span><span class="desc-sub">'0' = velocidade; '1' = Energia Cinética; <strong>'2' = Vorticidade a partir dos ventos</strong>; '3' = Vorticidade Geostrófica.</span></td></tr>
+          <tr><td class="line-num">Linha 22</td><td><span class="val-badge">n</span></td><td><span class="desc-main">O arquivo atual contém ambas as componentes U e V ('y' ou 'n')?</span><span class="desc-sub">'n' — como baixamos variáveis separadas no Módulo 2, informaremos cada arquivo a seguir.</span></td></tr>
+          <tr><td class="line-num">Linha 23</td><td><span class="val-badge">indat/wind/ERA5_U800_JJA_2002.nc</span></td><td><span class="desc-main">Qual arquivo contém o campo de vento zonal (U)?</span><span class="desc-sub">Caminho relativo à raiz <code class="inline">~/TRACK-1.5.4</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 24</td><td><span class="val-badge">indat/wind/ERA5_V800_JJA_2002.nc</span></td><td><span class="desc-main">Qual arquivo contém o campo de vento meridional (V)?</span><span class="desc-sub">Caminho relativo à raiz <code class="inline">~/TRACK-1.5.4</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 25–27</td><td><span class="val-badge">1 / 1 / 1000</span></td><td><span class="desc-main">Frame inicial, passo (rate) e frame final para o campo U</span><span class="desc-sub">Usar <code class="inline">1000</code> garante a leitura até o último timestep disponível no arquivo sazonal.</span></td></tr>
+          <tr><td class="line-num">Linha 28–30</td><td><span class="val-badge">1 / 1 / 1000</span></td><td><span class="desc-main">Frame inicial, passo (rate) e frame final para o campo V</span><span class="desc-sub">Deve ser idêntico ao intervalo definido para o campo U.</span></td></tr>
+          <tr><td class="line-num">Linha 31</td><td><span class="val-badge">ERA5_VOR800_JJA2002.dat</span></td><td><span class="desc-main">Qual o nome do arquivo de saída para a vorticidade?</span><span class="desc-sub">Será gravado em formato binário padrão do TRACK (<code class="inline">.dat</code>).</span></td></tr>
+
+          <tr class="section-row"><td colspan="3">Bloco C — Parametrização B-Spline (SMOOPY) e Encerramento (Linhas 32 a 36)</td></tr>
+          <tr><td class="line-num">Linha 32</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Qual tipo de interpolação/suavização é necessária?</span><span class="desc-sub">'0' = <code class="inline">smoopy</code> (malha retangular, ideal para derivação de campos em grade lat-long).</span></td></tr>
+          <tr><td class="line-num">Linha 33</td><td><span class="val-badge">10</span></td><td><span class="desc-main">Quanto de sobreposição longitudinal (wrap-around) é necessário (<code class="inline">0 &lt;= w &lt;= 1440</code>)?</span><span class="desc-sub"><code class="inline">10</code> pontos de grade em cada borda garantem continuidade perfeita das derivadas cruzando <code class="inline">0°/360°</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 34</td><td><span class="val-badge">0.</span></td><td><span class="desc-main">Fator de suavização para SMOOPY (campo U)</span><span class="desc-sub"><code class="inline">0.</code> = superfície B-spline interpolante exata (sem suavização artificial).</span></td></tr>
+          <tr><td class="line-num">Linha 35</td><td><span class="val-badge">0.</span></td><td><span class="desc-main">Fator de suavização para SMOOPY (campo V)</span><span class="desc-sub"><code class="inline">0.</code> = superfície B-spline interpolante exata.</span></td></tr>
+          <tr><td class="line-num">Linha 36</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Deseja utilizar alguma outra rotina de análise ('0' para sair)?</span><span class="desc-sub">'0' encerra o programa após concluir todos os frames.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: GERADOR INTERATIVO (CALCVOR.IN)                                -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Preencha os nomes dos arquivos de entrada (<code class="inline">U</code> e <code class="inline">V</code>), a resolução da grade e o nome do arquivo de saída (<code class="inline">VOR</code>). O script monta o arquivo <code class="inline">calcvor.in</code> com 36 linhas exatas e quebra de linha UNIX (<code class="inline">LF</code>).</p>
+
+      <div class="gen-grid">
+        <div>
+          <div class="form-card">
+            <h4>1. Arquivos de Vento (U e V) e Saída (VOR)</h4>
+            <div class="form-row">
+              <div class="form-group full">
+                <label>Caminho do arquivo U (Linha 23):</label>
+                <input type="text" id="vor-u-file" value="indat/wind/ERA5_U800_JJA_2002.nc" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group full">
+                <label>Caminho do arquivo V (Linha 24):</label>
+                <input type="text" id="vor-v-file" value="indat/wind/ERA5_V800_JJA_2002.nc" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group full">
+                <label>Nome do arquivo de saída VOR (Linha 31):</label>
+                <input type="text" id="vor-out-file" value="ERA5_VOR800_JJA2002.dat" oninput="atualizarPreview()">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h4>2. Dimensões da Grade e Ajuste B-Spline</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pontos em X / Longitude (Linha 15):</label>
+                <input type="number" id="vor-nx" value="1440" min="2" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Pontos em Y sem polos (Linha 17):</label>
+                <input type="number" id="vor-ny" value="719" min="2" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Frame inicial (Linhas 25 e 28):</label>
+                <input type="number" id="vor-fstart" value="1" min="1" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Frame final / teto (Linhas 27 e 30):</label>
+                <input type="number" id="vor-fend" value="1000" min="1" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Wrap-around longitudinal (Linha 33):</label>
+                <input type="number" id="vor-wrap" value="10" min="0" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Fator de suavização SMOOPY (Linhas 34–35):</label>
+                <input type="text" id="vor-smooth" value="0." oninput="atualizarPreview()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" onclick="baixarArquivo()">⬇ Baixar calcvor.in</button>
+            <button class="btn-download secondary" onclick="copiarPreview(this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;">Preview: calcvor.in (36 linhas)</div>
+          <div class="preview-code" id="preview-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copiarBloco(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    function filtrarTabela(tableId, termo) {
+      const filtro = termo.toLowerCase();
+      document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
+        if (tr.classList.contains('section-row')) {
+          tr.style.display = filtro === '' ? '' : 'none';
+          return;
+        }
+        tr.style.display = tr.innerText.toLowerCase().includes(filtro) ? '' : 'none';
+      });
+    }
+
+    function gerarConteudo() {
+      const uFile = document.getElementById('vor-u-file').value.trim();
+      const vFile = document.getElementById('vor-v-file').value.trim();
+      const outFile = document.getElementById('vor-out-file').value.trim();
+      const nx = document.getElementById('vor-nx').value;
+      const ny = document.getElementById('vor-ny').value;
+      const fstart = document.getElementById('vor-fstart').value;
+      const fend = document.getElementById('vor-fend').value;
+      const wrap = document.getElementById('vor-wrap').value;
+      const smooth = document.getElementById('vor-smooth').value.trim();
+
+      const linhas = [
+        'n', '0', '4', 'n', '1', 'y', 'n', 'y', 'n', 'n',
+        'n', 'g', 'n', '1', nx, '1', ny,
+        'y', '12', '0', '2', 'n',
+        uFile, vFile,
+        fstart, '1', fend,
+        fstart, '1', fend,
+        outFile,
+        '0', wrap, smooth, smooth, '0'
+      ];
+      return linhas.join('\n');
+    }
+
+    function atualizarPreview() {
+      document.getElementById('preview-box').textContent = gerarConteudo();
+    }
+
+    function baixarArquivo() {
+      const conteudo = gerarConteudo() + '\n';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'calcvor.in';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarPreview(btn) {
+      const texto = document.getElementById('preview-box').textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+
+    atualizarPreview();
+  </script>
+</body>
+</html>

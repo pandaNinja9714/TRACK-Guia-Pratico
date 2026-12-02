@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 6 — Execução do Master e Geração das Trilhas (TRACK 1.5.4)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Barra de Usuário Dinâmico */
+    .user-config {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-config label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.92rem;
+    }
+    .user-config input {
+      padding: 7px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      width: 200px;
+      outline: none;
+    }
+    .user-config input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .dynamic-val {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .dynamic-val.filled {
+      color: #4ade80;
+    }
+
+    /* Caixas de Código */
+    .code-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 14px 18px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .flag-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .desc-main { font-weight: 600; color: #0f172a; display: block; }
+    .desc-sub { color: var(--muted); font-size: 0.84rem; display: block; margin-top: 2px; }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  
+  </style>
+</head>
+<body>
+  <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">
+  ← Voltar</a>
+  <div class="container">
+    <h1>MÓDULO 6 — RODANDO O MASTER E GERANDO AS TRILHAS</h1>
+    <p class="subtitle">Correção de Execução Local (<code class="inline">RSH</code>), Orquestração via <code class="inline">master</code> e Leitura dos Arquivos de Saída</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Correção do Bug RSH (WSL/Ubuntu)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Executando o Master &amp; Parâmetros</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Arquivos de Saída &amp; Formato</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: CORREÇÃO DO BUG RSH                                            -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>Antes de rodar o script <code class="inline">master</code> pela primeira vez, precisamos aplicar uma correção essencial no ambiente Linux/WSL para contornar uma dependência legada de execução remota (<code class="inline">rsh</code>).</p>
+
+      <div class="callout">
+        <strong>Por que o <code class="inline">master</code> trava sem essa correção?</strong><br>
+        Originalmente, o TRACK foi projetado para rodar em clusters Unix antigos disparando tarefas em nós remotos via <strong><code class="inline">rsh</code></strong> (<em>Remote Shell</em>), um protocolo obsoleto e desativado por segurança nas distribuições Ubuntu/WSL atuais (onde o <code class="inline">rsh</code> sequer existe ou tenta abrir uma conexão de rede que falha com <em>Connection refused</em>).<br><br>
+        Com os 3 passos abaixo, criamos um wrapper local em <code class="inline">~/bin/false</code> que intercepta a chamada do <code class="inline">rsh</code>, descarta o nome do host (<code class="inline">shift</code>) e executa o comando diretamente na sua máquina local (<code class="inline">eval "$*"</code>).
+      </div>
+
+      <h2>Passo 1.1 — Configurar Variáveis de Ambiente no <code class="inline">~/.bashrc</code></h2>
+      <p>Abra o arquivo de configuração do seu shell:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">nano ~/.bashrc</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Adicione as linhas abaixo ao final do arquivo (sem apagar o conteúdo já existente):</p>
+      <div class="cmd-box"><span class="code">export RSH=ssh
+export RSYSTEM=ssh
+export OMPI_MCA_plm_rsh_agent=ssh
+alias rsh='ssh'
+export PATH="$HOME/bin:$PATH"
+export PATH="$HOME/TRACK-1.5.4/bin:$PATH"</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Salve e saia do editor Nano (<code class="inline">CTRL + O</code> → <code class="inline">ENTER</code> → <code class="inline">CTRL + X</code>) e recarregue as configurações no terminal atual:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">source ~/.bashrc</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>Passo 1.2 — Ajustar 2 Linhas no Script <code class="inline">master</code></h2>
+      <p>Abra o script <code class="inline">master</code> na pasta raiz do TRACK:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">nano master</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Localize e altere as duas linhas abaixo (use <code class="inline">CTRL + W</code> no Nano para pesquisar por <code class="inline">RSH</code>):</p>
+      <ol>
+        <li>Altere a definição da variável <code class="inline">RSH</code> para apontar para o seu diretório local:
+          <div class="cmd-box"><span class="code">set RSH = "$HOME/bin/false"</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+        </li>
+        <li>Logo abaixo, na linha de verificação comentada com <code class="inline"># Test if rsh Works</code>, substitua a chamada literal <code class="inline">rsh</code> pela variável <code class="inline">$RSH</code>.</li>
+      </ol>
+      <p>Salve e feche o arquivo (<code class="inline">CTRL + O</code> → <code class="inline">ENTER</code> → <code class="inline">CTRL + X</code>).</p>
+
+      <div class="warning">
+        <strong>Dica de atenção no caminho:</strong> Certifique-se de que o caminho em <code class="inline">set RSH</code> aponte para <code class="inline">$HOME/bin/false</code> (ou <code class="inline">/home/&lt;usuario&gt;/bin/false</code>) e não para <code class="inline">/bin/false</code> do sistema, pois o <code class="inline">/bin/false</code> nativo do Linux apenas retorna erro sem executar o comando.
+      </div>
+
+      <h2>Passo 1.3 — Criar o Script Fallback Local (<code class="inline">~/bin/false</code>)</h2>
+      <p>Execute o bloco abaixo no terminal para criar a pasta <code class="inline">~/bin</code>, gerar o script executável que redireciona a execução para o shell local e conceder permissão de execução (<code class="inline">+x</code>):</p>
+
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">mkdir -p ~/bin
+cat &lt;&lt; 'EOF' &gt; ~/bin/false
+#!/bin/bash
+shift
+eval "$*"
+EOF
+chmod +x ~/bin/false</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="success">
+        <strong>AMBIENTE CORRIGIDO:</strong> Agora o <code class="inline">master</code> consegue disparar os processos de rastreamento e emenda (<code class="inline">RSPLICE</code>) localmente sem tentar abrir conexões remotas <code class="inline">rsh</code>.
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: EXECUTANDO O MASTER & PARÂMETROS                               -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <div class="user-config">
+        <label for="ubuntu-user">Seu usuário no Ubuntu:</label>
+        <input type="text" id="ubuntu-user" placeholder="ex: tracker" oninput="atualizarUsuario(this.value)" autocomplete="off" spellcheck="false">
+        <span style="font-size:0.85rem; color:#475569;">Preencha para atualizar automaticamente o caminho de saída (<code class="inline">-o=</code>) nos comandos abaixo.</span>
+      </div>
+
+      <h2>2.1. Comando Principal de Execução do <code class="inline">master</code></h2>
+      <p>Com os arquivos filtrados em <code class="inline">indat/</code> e os templates <code class="inline">.in</code> configurados, execute o <code class="inline">master</code> a partir da pasta raiz <code class="inline">~/TRACK-1.5.4</code>:</p>
+
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">master -c=VOR800_JJA2002_T42 -d=now -e=track.linux -i=vorticy_filt/ERA5_VOR800_JJA_2002-filt.dat -f=JJA2002 -n=1,32,12 -o=/home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/rastreamento -j=RUN_AT.in -r=RUN_AT_ -s=RUNDATIN.ERA5_VOR</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>2.2. Detalhamento de Cada Parâmetro (<code class="inline">Flags</code>)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Parâmetro</th>
+            <th>Exemplo</th>
+            <th>Descrição &amp; Função no Processamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="flag-badge">-c=</span></td>
+            <td><code class="inline">VOR800_JJA2002_T42</code></td>
+            <td><span class="desc-main">Nome do diretório de saída</span><span class="desc-sub">Subpasta criada dentro do caminho <code class="inline">-o=</code> que armazenará todos os arquivos gerados pela rodada.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-d=</span></td>
+            <td><code class="inline">now</code></td>
+            <td><span class="desc-main">Data e hora da execução</span><span class="desc-sub">Utilize <code class="inline">now</code> para iniciar imediatamente usando o relógio atual do sistema.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-e=</span></td>
+            <td><code class="inline">track.linux</code></td>
+            <td><span class="desc-main">Nome do executável principal</span><span class="desc-sub">Binário compilado no Módulo 1 dentro da pasta <code class="inline">bin/</code>.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-i=</span></td>
+            <td><code class="inline">vorticy_filt/ERA5_VOR800_JJA_2002-filt.dat</code></td>
+            <td><span class="desc-main">Arquivo de dados de entrada</span><span class="desc-sub">Arquivo filtrado espectralmente produzido no Módulo 5 (caminho relativo à pasta <code class="inline">indat/</code>).</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-f=</span></td>
+            <td><code class="inline">JJA2002</code></td>
+            <td><span class="desc-main">Rótulo identificador da rodada (Label)</span><span class="desc-sub">Sufixo aplicado aos arquivos temporários, logs e bloqueios (<code class="inline">lock</code>) da execução.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-n=</span></td>
+            <td><code class="inline">1,32,12</code></td>
+            <td>
+              <span class="desc-main">Configuração temporal e fatiamento em janelas (<code class="inline">n1,n2,n3</code>)</span>
+              <span class="desc-sub">
+                Define três valores que dividem o rastreamento em blocos menores para otimizar o uso de memória e o tempo de execução:<br>
+                • <strong><code class="inline">n1</code> (Timestep inicial):</strong> passo de tempo de início (em geral, assume o valor <code class="inline">1</code>).<br>
+                • <strong><code class="inline">n2</code> (Tamanho da janela):</strong> quantidade de timesteps processados em cada bloco.<br>
+                • <strong><code class="inline">n3</code> (Quantidade de janelas):</strong> número total de blocos que serão processados e posteriormente emendados pelo <code class="inline">RSPLICE</code>.<br><br>
+                <strong>Regra de dimensionamento:</strong> Os valores de <code class="inline">n2</code> e <code class="inline">n3</code> são escolhidos com base no total de timesteps do arquivo de entrada, de modo que o produto <code class="inline">n2 × n3</code> seja <strong>igual ou ligeiramente superior</strong> ao total de passos da série (descontando a sobreposição entre blocos):<br>
+                • <em>Exemplo sazonal (<code class="inline">1,32,12</code>):</em> para um trimestre (~360 a 368 timesteps a cada 6h), <code class="inline">32 × 12 = 384</code> passos.<br>
+                • <em>Exemplo anual (<code class="inline">1,46,32</code>):</em> para 1 ano completo a cada 6h (1.460 timesteps), <code class="inline">46 × 32 = 1.472</code> passos (outras combinações próximas, como <code class="inline">36 × 41 = 1.476</code>, também funcionam perfeitamente).
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-o=</span></td>
+            <td><code class="inline">/home/&lt;usuario&gt;/TRACK-1.5.4/rastreamento</code></td>
+            <td><span class="desc-main">Caminho raiz de saída</span><span class="desc-sub">Diretório base onde a pasta definida em <code class="inline">-c=</code> será gravada.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-j=</span></td>
+            <td><code class="inline">RUN_AT.in</code></td>
+            <td><span class="desc-main">Arquivo de controle de emenda e pós-processamento</span><span class="desc-sub">Template do <code class="inline">RSPLICE</code> que une os blocos temporais e aplica os filtros de duração e distância.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-r=</span></td>
+            <td><code class="inline">RUN_AT_</code></td>
+            <td><span class="desc-main">Prefixo do nome da execução</span><span class="desc-sub">Prefixo utilizado nos scripts de controle e arquivos intermediários gerados pelo <code class="inline">master</code>.</span></td>
+          </tr>
+          <tr>
+            <td><span class="flag-badge">-s=</span></td>
+            <td><code class="inline">RUNDATIN.ERA5_VOR</code></td>
+            <td><span class="desc-main">Arquivo principal de parâmetros de detecção e tracking</span><span class="desc-sub">Controla limiares de intensidade, otimização local e critérios de rastreamento (<code class="inline">dmax</code>, <code class="inline">phimax</code>).</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: ARQUIVOS DE SAÍDA & FORMATO                                    -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Ao concluir a execução, o TRACK gera arquivos de texto compactados (<code class="inline">.gz</code>) contendo a posição geográfica (longitude e latitude) e a intensidade de cada trajetória em cada passo de tempo.</p>
+
+      <h2>3.1. Principais Arquivos Gerados</h2>
+      <ul>
+        <li><strong><code class="inline">tr_trs_neg.gz</code> e <code class="inline">tr_trs_pos.gz</code> (Trajetórias Brutas):</strong><br>
+          Contêm <strong>todas</strong> as trajetórias identificadas para os Hemisférios Sul e Norte, respectivamente. Cada trilha reúne a sequência completa de pontos de feição (<em>feature points</em>) que atingiram o limiar de vorticidade (ou pressão ao nível médio do mar) configurado.</li>
+        <li><strong><code class="inline">ff_trs_neg.gz</code> e <code class="inline">ff_trs_pos.gz</code> (Trajetórias Filtradas — Arquivo Final):</strong><br>
+          Versões filtradas dos arquivos acima, excluindo trajetórias curtas ou estacionárias que não atenderam aos critérios mínimos de <strong>tempo de vida</strong> e <strong>distância percorrida</strong> definidos no <code class="inline">RSPLICE.in</code>.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Convenção dos sufixos hemisféricos (para campos de vorticidade):</strong>
+        <ul style="margin: 6px 0 0 0;">
+          <li>O sufixo <strong><code class="inline">neg</code></strong> indica trajetórias ciclônicas do <strong>Hemisfério Sul</strong> (vorticidade relativa negativa).</li>
+          <li>O sufixo <strong><code class="inline">pos</code></strong> indica trajetórias ciclônicas do <strong>Hemisfério Norte</strong> (vorticidade relativa positiva).</li>
+        </ul>
+      </div>
+
+      <h2>3.2. Descompactar e Exportar o Arquivo Final</h2>
+      <p>Descompacte o arquivo desejado com <code class="inline">gunzip</code> e, se estiver no WSL, copie-o para uma pasta do Windows para facilitar a leitura em Python, R ou GrADS:</p>
+
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">gunzip /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/rastreamento/VOR800_JJA2002_T42/ff_trs_neg.gz</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Copiar para a pasta compartilhada no Windows (opcional):</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">cp /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/rastreamento/VOR800_JJA2002_T42/ff_trs_neg /mnt/d/curso_track/ff_trs_neg_VOR800_JJA2002.txt</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>3.3. Estrutura Interna do Arquivo de Trilhas (<code class="inline">ff_trs</code>)</h2>
+      <p>Ao abrir o arquivo <code class="inline">ff_trs_neg</code> em qualquer editor de texto ou script, você encontrará o cabeçalho global seguido pelo bloco de cada trajetória individual:</p>
+
+      <div class="output-box">0
+0 0
+TRACK_NUM 1148 ADD_FLD 0 0 &amp;
+TRACK_ID 3
+POINT_NUM 6
+1 231.915375 -16.565212 2.238685e+00
+2 231.581451 -18.106936 1.992483e+00
+3 230.683823 -18.975389 1.859596e+00
+4 230.880386 -18.826279 2.329082e+00
+5 231.136749 -19.203224 2.855023e+00
+6 231.395935 -20.242941 1.929559e+00</div>
+
+      <h3>O que significa cada campo:</h3>
+      <ul>
+        <li><strong><code class="inline">TRACK_NUM 1148</code>:</strong> Número total de trajetórias registradas neste arquivo (<code class="inline">1148</code> sistemas rastreados).</li>
+        <li><strong><code class="inline">TRACK_ID 3</code>:</strong> Identificador numérico único desta trajetória específica (trilha nº 3).</li>
+        <li><strong><code class="inline">POINT_NUM 6</code>:</strong> Quantidade de pontos (passos de tempo) que compõem esta trajetória (ex: <code class="inline">6</code> passos em dados 6-horários = <strong>36 horas</strong> de ciclo de vida).</li>
+      </ul>
+
+      <h3>Colunas de cada linha de ponto:</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Coluna</th>
+            <th>Exemplo</th>
+            <th>Significado Físico</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1ª Coluna</strong></td>
+            <td><code class="inline">1</code></td>
+            <td><strong>Timestep (Frame):</strong> Índice temporal correspondente ao passo de tempo no arquivo de entrada.</td>
+          </tr>
+          <tr>
+            <td><strong>2ª Coluna</strong></td>
+            <td><code class="inline">231.915375</code></td>
+            <td><strong>Longitude:</strong> Posição longitudinal do centro do sistema (em graus, de <code class="inline">0°</code> a <code class="inline">360°</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>3ª Coluna</strong></td>
+            <td><code class="inline">-16.565212</code></td>
+            <td><strong>Latitude:</strong> Posição latitudinal do centro do sistema (em graus, de <code class="inline">-90°</code> a <code class="inline">+90°</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>4ª Coluna</strong></td>
+            <td><code class="inline">2.238685e+00</code></td>
+            <td><strong>Intensidade:</strong> Valor da grandeza rastreada no centro (ex: vorticidade relativa T42 em 800 hPa, escalonada por <code class="inline">-1.0 × 10⁻⁵ s⁻¹</code> no Hemisfério Sul).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function atualizarUsuario(valor) {
+      const limpo = valor.trim();
+      const texto = limpo !== '' ? limpo : '<usuario>';
+      document.querySelectorAll('.user-val').forEach(el => {
+        el.textContent = texto;
+        el.classList.toggle('filled', limpo !== '');
+      });
+    }
+
+    function copiarBloco(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+    document.querySelectorAll('.cmd-box').forEach(box => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      box.parentNode.insertBefore(wrapper, box);
+      wrapper.appendChild(box);
+      const btn = box.querySelector('.copy-btn');
+      if (btn) wrapper.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

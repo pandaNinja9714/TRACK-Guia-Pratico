@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instalação do TRACK 1.5.4 — Preparação do ambiente Linux (WSL Ubuntu)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px 70px 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 {
+      color: #0f172a;
+      font-size: 1.75rem;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 38px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 20px 0;
+    }
+    .user-config {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-config label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.95rem;
+    }
+    .user-config input {
+      padding: 8px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+      width: 210px;
+      outline: none;
+    }
+    .user-config input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .user-config .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      width: 100%;
+      margin-top: -4px;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .error-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 16px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .code-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 90px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt {
+      color: var(--prompt);
+      user-select: none;
+    }
+    .user-placeholder {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .user-placeholder.filled {
+      color: #4ade80;
+    }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 36px 0;
+    }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">← Voltar</a>
+  <div class="container">
+    <h1>INSTALAÇÃO DO TRACK 1.5.4</h1>
+    <p class="subtitle">Preparação do ambiente Linux (WSL Ubuntu)</p>
+
+    <p>Este módulo apresenta o procedimento de instalação e compilação do <strong>TRACK 1.5.4</strong> em ambiente Linux, utilizando o Ubuntu através do WSL (Windows Subsystem for Linux) ou diretamente em uma instalação nativa do Linux.</p>
+    <p>O procedimento contempla a instalação das bibliotecas necessárias, configuração das variáveis de ambiente e compilação do programa.</p>
+
+    <hr>
+
+    <h3>ORIENTAÇÕES INICIAIS</h3>
+    <div class="callout">
+      <p style="margin-top:0"><strong>Execute os comandos linha a linha</strong>, respeitando a sequência apresentada neste documento. Você pode clicar no botão <strong>Copiar</strong> no canto direito de cada bloco para copiar apenas o comando válido (sem o <code class="inline">$</code>).</p>
+      <ul style="margin-bottom:0">
+        <li><code class="inline">~$</code> representa o diretório pessoal do usuário (<code class="inline">/home/<span class="user-text">&lt;usuario&gt;</span></code>).</li>
+        <li><code class="inline">~/TRACK-1.5.4$</code> representa o diretório de instalação do TRACK.</li>
+        <li>O símbolo <code class="inline">$</code> indica o terminal e <strong>NÃO</strong> deve ser copiado.</li>
+        <li>Se selecionar manualmente, copie apenas o conteúdo que aparece depois de <code class="inline">$</code>, sem o espaço inicial.</li>
+      </ul>
+    </div>
+
+    <div class="user-config">
+      <label for="ubuntu-user">Seu usuário no Ubuntu:</label>
+      <input type="text" id="ubuntu-user" placeholder="ex: aluno" oninput="atualizarUsuario(this.value)" autocomplete="off" spellcheck="false">
+      <span class="hint">Digite seu nome de usuário do Linux (se não souber, rode <code class="inline">whoami</code> no terminal) para preencher automaticamente os caminhos abaixo.</span>
+    </div>
+
+    <p><strong>Importante:</strong> sempre verifique o diretório atual antes de executar os comandos.</p>
+
+    <h2>ETAPA 1 — PREPARAÇÃO DO SISTEMA</h2>
+
+    <h3>1.1. Atualização dos pacotes</h3>
+    <p>Antes de iniciar a instalação, atualize a lista de pacotes disponíveis no Ubuntu.</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo apt update</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>1.2. Instalação das ferramentas de compilação</h3>
+    <p>O TRACK utiliza códigos em C e Fortran. Portanto, precisamos instalar os compiladores e ferramentas necessárias para sua compilação.</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo apt install build-essential gcc gfortran</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>1.3. Instalação das bibliotecas NetCDF</h3>
+    <p>O NetCDF é utilizado para leitura e manipulação de dados meteorológicos e climáticos.</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo apt install libnetcdf-dev libnetcdff-dev netcdf-bin</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>1.4. Instalação de ferramentas auxiliares</h3>
+    <p>Instale também os seguintes programas, recomendados para o ambiente de trabalho com dados meteorológicos:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo apt install cdo nco grads tcsh</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h2>ETAPA 2 — CONFIGURAÇÃO DO NETCDF</h2>
+    <p>Para facilitar a localização das bibliotecas durante a compilação do TRACK, vamos criar um diretório de referência para o NetCDF.</p>
+
+    <h3>2.1. Criação do diretório</h3>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo mkdir -p /usr/local/netcdf4</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>2.2. Criação dos links simbólicos</h3>
+    <p>Os comandos abaixo criam referências para os diretórios onde estão instalados os arquivos de desenvolvimento do NetCDF.</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo ln -sfn /usr/include /usr/local/netcdf4/include</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">sudo ln -sfn /usr/lib/x86_64-linux-gnu /usr/local/netcdf4/lib</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h2>ETAPA 3 — OBTENÇÃO DO TRACK</h2>
+
+    <h3>3.1. Download do programa</h3>
+    <p>O código-fonte do TRACK 1.5.4 está disponível no repositório oficial do projeto. Vamos realizar o download diretamente pelo terminal:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">wget https://gitlab.act.reading.ac.uk/track/track/-/archive/TRACK-1.5.4/track-TRACK-1.5.4.tar.gz</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>3.2. Descompactação</h3>
+    <p>Após o download, descompacte o arquivo obtido:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">gunzip track-TRACK-1.5.4.tar.gz</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <p>Em seguida, extraia os arquivos:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">tar xvf track-TRACK-1.5.4.tar</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>3.3. Organização do diretório</h3>
+    <p>Para padronizar o nome da pasta de instalação, renomeie o diretório extraído:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">mv track-TRACK-1.5.4 TRACK-1.5.4</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <p>Ao final, você deverá ter a seguinte estrutura: <code class="inline">/home/<span class="user-text">&lt;usuario&gt;</span>/TRACK-1.5.4</code></p>
+
+    <h2>ETAPA 4 — CONFIGURAÇÃO DAS VARIÁVEIS DE AMBIENTE</h2>
+    <p>Nesta etapa, vamos configurar algumas variáveis utilizadas pelo sistema durante a compilação e execução do TRACK.</p>
+
+    <h3>4.1. Acessar o arquivo de configuração do Bash</h3>
+    <p>O arquivo <code class="inline">.bashrc</code> armazena configurações que são carregadas automaticamente ao iniciar um terminal interativo. Abra o arquivo:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">nano ~/.bashrc</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>4.2. Adicionar as configurações</h3>
+    <p>Vá até o final do arquivo e adicione o seguinte conteúdo (já ajustado para o usuário informado no topo):</p>
+    <div class="cmd-box"><span class="code">export PATH=${PATH}:/home/<span class="user-placeholder">&lt;usuario&gt;</span>/TRACK-1.5.4
+export CC=gcc
+export FC=gfortran
+export ARFLAGS=
+export NETCDF=/usr/local/netcdf4
+ulimit -s unlimited</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <div class="warning">
+      <strong>Atenção:</strong> não apague as configurações que já existem no arquivo. Apenas adicione as novas linhas ao final.<br><br>
+      <strong>Para salvar e sair do Nano:</strong>
+      <ul style="margin: 6px 0 0 0;">
+        <li><code class="inline">CTRL + O</code> → salvar.</li>
+        <li><code class="inline">ENTER</code> → confirmar.</li>
+        <li><code class="inline">CTRL + X</code> → sair.</li>
+      </ul>
+    </div>
+
+    <h3>4.3. Aplicar as configurações</h3>
+    <p>Para carregar as novas variáveis sem precisar fechar o terminal:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">source ~/.bashrc</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h2>ETAPA 5 — PREPARAÇÃO DOS ARQUIVOS DO TRACK</h2>
+    <p>Agora vamos acessar o diretório onde o TRACK foi instalado.</p>
+
+    <h3>5.1. Acessar a pasta</h3>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">cd ~/TRACK-1.5.4</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>5.2. Limpeza dos arquivos de compilação</h3>
+    <p>Antes de compilar, execute uma limpeza em determinados arquivos Makefile utilizados pelo sistema de rastreamento de Hodges.</p>
+    <p><strong>Observação:</strong> este procedimento foi testado para a versão TRACK 1.5.4.</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">sed -i '/# DO NOT DELETE/,$d' src/Makefile.linux lib/src/Makefile lib/src/Makefile.opt</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h2>ETAPA 6 — COMPILAÇÃO DO TRACK</h2>
+    <p>Com as dependências instaladas e as variáveis configuradas, podemos iniciar a compilação do programa.</p>
+
+    <h3>6.1. Compilação principal</h3>
+    <p>Execute:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">master -build -i=linux -f=Linux</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <p>Aguarde a conclusão do processo. O terminal poderá apresentar diversas mensagens referentes à compilação dos arquivos e bibliotecas.</p>
+
+    <h3>6.2. Compilação das ferramentas auxiliares</h3>
+    <p>Após a compilação principal, execute:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">make utils</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <div class="error-box">
+      <strong>Solução de Problemas na Compilação (<code class="inline">make utils</code> — Erro 127):</strong><br>
+      Em ambientes Ubuntu modernos, o comando <code class="inline">make utils</code> pode falhar com a mensagem:<br>
+      <code class="inline">make[1]: makelinks.csh: No such file or directory (Erro 127)</code><br><br>
+      <strong>Causa:</strong> Por segurança, o Linux não inclui o diretório atual (<code class="inline">.</code>) no <code class="inline">$PATH</code>, e o <code class="inline">utils/Makefile</code> chama <code class="inline">makelinks.csh</code> sem <code class="inline">./</code> na frente (ou o script pode conter quebras de linha Windows <code class="inline">CRLF</code>).<br><br>
+      <strong>Solução:</strong> Remova eventuais caracteres <code class="inline">CRLF</code>, adicione <code class="inline">./</code> à chamada dentro de <code class="inline">utils/Makefile</code> e execute novamente:
+      <div class="cmd-box" style="margin-top: 10px; margin-bottom: 8px;"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">sed -i 's/\r$//' utils/makelinks.csh utils/Makefile</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+      <div class="cmd-box" style="margin-top: 8px; margin-bottom: 8px;"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">sed -i 's/^\tmakelinks\.csh/\t.\/makelinks.csh/' utils/Makefile</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+      <div class="cmd-box" style="margin-top: 8px; margin-bottom: 4px;"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">make utils</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    </div>
+
+    <h2>ETAPA 7 — VERIFICAÇÃO DA INSTALAÇÃO</h2>
+    <p>Se todas as etapas anteriores forem concluídas corretamente, o executável principal do TRACK deverá estar disponível no diretório <code class="inline">bin</code>.</p>
+    <p><strong>Caminho esperado:</strong> <code class="inline">/home/<span class="user-text">&lt;usuario&gt;</span>/TRACK-1.5.4/bin/track.linux</code></p>
+
+    <h3>7.1. Verificar os arquivos gerados</h3>
+    <p>Execute:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ls -l bin</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <p>Verifique se o arquivo <code class="inline">track.linux</code> aparece na listagem.</p>
+
+    <div class="warning">
+      <strong>Atenção a maiúsculas/minúsculas (<code class="inline">track.Linux</code> vs. <code class="inline">track.linux</code>):</strong><br>
+      Em algumas distribuições Linux, a compilação gera o binário com <code class="inline">L</code> maiúsculo (<code class="inline">bin/track.Linux</code>). Como todos os scripts e comandos dos próximos módulos chamam <code class="inline">track.linux</code> (em minúsculo), crie um link simbólico de compatibilidade caso o seu arquivo tenha sido criado com <code class="inline">L</code> maiúsculo:
+      <div class="cmd-box" style="margin-top: 10px; margin-bottom: 4px;"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ln -sf track.Linux bin/track.linux</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    </div>
+
+    <div class="success">
+      <strong>RESULTADO ESPERADO:</strong> A presença do arquivo <code class="inline">track.linux</code> indica que o executável principal foi gerado durante a compilação. Com isso, a instalação e compilação do TRACK 1.5.4 estão concluídas.
+    </div>
+
+    <hr>
+
+    <h2>ALTERNATIVA — IMPORTAÇÃO DE UMA DISTRIBUIÇÃO WSL PRÉ-CONFIGURADA</h2>
+    <p>Caso não queira realizar individualmente todas as etapas anteriores, é possível importar uma distribuição Ubuntu já preparada, contendo o TRACK instalado e compilado. Essa alternativa é especialmente útil para padronizar o ambiente de trabalho de todos os participantes do curso.</p>
+
+    <h3>1. Abrir o PowerShell</h3>
+    <p>No Windows, abra o PowerShell.</p>
+
+    <h3>2. Importar a distribuição</h3>
+    <p>Execute o comando abaixo, substituindo os caminhos pelos locais correspondentes no seu computador:</p>
+    <div class="cmd-box"><span class="prompt">PS&gt; </span><span class="code">wsl --import Ubuntu_TRACK C:\PastaDestino C:\Caminho\ubuntu_track.tar.gz</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <ul>
+      <li><code class="inline">Ubuntu_TRACK</code>: nome que será atribuído à distribuição.</li>
+      <li><code class="inline">C:\PastaDestino</code>: diretório onde o WSL armazenará os arquivos da distribuição.</li>
+      <li><code class="inline">C:\Caminho\ubuntu_track.tar.gz</code>: caminho do arquivo compactado contendo o Ubuntu pré-configurado.</li>
+    </ul>
+    <p><strong>Importante:</strong> o diretório de destino deve ser escolhido previamente e não deve conter uma instalação WSL existente.</p>
+
+    <h3>3. Iniciar a distribuição</h3>
+    <p>Após a importação, execute:</p>
+    <div class="cmd-box"><span class="prompt">PS&gt; </span><span class="code">wsl -d Ubuntu_TRACK</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+    <p>A distribuição será iniciada com o ambiente previamente configurado.</p>
+    <p><strong>Observação:</strong> a importação pressupõe que o arquivo <code class="inline">.tar.gz</code> tenha sido preparado a partir de uma distribuição Linux compatível com WSL.</p>
+  </div>
+
+  <script>
+    function atualizarUsuario(valor) {
+      const limpo = valor.trim();
+      const texto = limpo !== '' ? limpo : '<usuario>';
+
+      document.querySelectorAll('.user-placeholder').forEach(el => {
+        el.textContent = texto;
+        el.classList.toggle('filled', limpo !== '');
+      });
+
+      document.querySelectorAll('.user-text').forEach(el => {
+        el.textContent = texto;
+      });
+    }
+
+    function copiar(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    document.querySelectorAll('.cmd-box').forEach(box => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      box.parentNode.insertBefore(wrapper, box);
+      wrapper.appendChild(box);
+      const btn = box.querySelector('.copy-btn');
+      if (btn) wrapper.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

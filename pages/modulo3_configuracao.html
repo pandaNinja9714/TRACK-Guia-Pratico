@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 3 — Customização e Configuração do TRACK 1.5.4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Sub-abas */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Caixas de Código */
+    .cmd-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr.section-row td {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    tr.inject-row td {
+      background: #fefce8;
+      color: #854d0e;
+      font-weight: 600;
+    }
+    .line-num {
+      font-family: "Fira Code", Consolas, monospace;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      width: 72px;
+    }
+    .val-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #4ade80;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .desc-main { font-weight: 600; color: #0f172a; display: block; }
+    .desc-sub { color: var(--muted); font-size: 0.83rem; display: block; margin-top: 2px; }
+
+    /* Gerador Interativo (Aba 3) */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      color: #4ade80;
+      max-height: 440px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+    }
+    .search-bar {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  
+  </style>
+</head>
+<body>
+    <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">
+  ← Voltar</a>
+  <div class="container">
+    <h1>MÓDULO 3 — CUSTOMIZAÇÃO E CONFIGURAÇÃO DO TRACK</h1>
+    <p class="subtitle">Parametrização de Domínio (<code class="inline">zone.dat</code> / <code class="inline">adapt.dat</code>) e Arquivos de Inicialização (<code class="inline">.in</code>)</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Customizando zone.dat e adapt.dat</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Configurando RSPLICE e RUNDATIN</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Gerador Interativo (.in)</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: CUSTOMIZANDO ZONE.DAT E ADAPT.DAT                                -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>Os arquivos <code class="inline">zone.dat</code> e <code class="inline">adapt.dat</code> (localizados dentro da pasta <code class="inline">data/</code> do TRACK) controlam respectivamente o <strong>deslocamento máximo permitido por passo de tempo (em graus)</strong> e a <strong>suavidade adaptativa das trajetórias</strong>.</p>
+      <p>Eles devem ser ajustados de acordo com a velocidade típica de deslocamento do sistema atmosférico estudado e da resolução temporal dos dados (ex: 1h, 3h ou 6h).</p>
+
+      <h2>1.1. Arquivo <code class="inline">zone.dat</code> (Deslocamento Máximo Regional)</h2>
+      <p>Define caixas geográficas (<code class="inline">Lon_min</code>, <code class="inline">Lon_max</code>, <code class="inline">Lat_min</code>, <code class="inline">Lat_max</code>) e o limite máximo (<code class="inline">dmax</code>, em graus) que um centro pode percorrer entre um timestep e outro dentro de cada faixa:</p>
+
+      <div class="cmd-box"><span class="code">N
+   Lon_min   Lon_max   Lat_min   Lat_max   desloc(em graus)</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      <p>Onde <code class="inline">N</code> representa a quantidade de zonas listadas nas linhas seguintes.</p>
+
+      <h3>Exemplo A — Ciclones em Latitudes Médias (3 zonas)</h3>
+      <p>Permite deslocamentos maiores nos extratrópicos (<code class="inline">6.5°</code>) e restringe o deslocamento na faixa tropical (<code class="inline">3.0°</code>):</p>
+      <div class="cmd-box"><span class="code">3
+  0.0  360.0  -90.0  -20.0  6.5
+  0.0  360.0  -20.0   20.0  3.0
+  0.0  360.0   20.0   90.0  6.5</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h3>Exemplo B — Sistemas em Latitudes Baixas (1 zona global)</h3>
+      <p>Para sistemas tropicais de deslocamento mais lento ou domínios homogêneos:</p>
+      <div class="cmd-box"><span class="code">1
+  0.0  360.0  -90.0   90.0  3.0</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="warning">
+        <strong>Atenção à formatação tabular:</strong> Evite apagar ou desconfigurar os espaços de alinhamento deste arquivo. Sempre duplique o arquivo original e edite apenas os valores numéricos mantendo o alinhamento de colunas.
+      </div>
+
+      <h2>1.2. Arquivo <code class="inline">adapt.dat</code> (Suavidade Adaptativa)</h2>
+      <p>Controla o limite máximo de penalidade de suavidade (<code class="inline">phimax</code>) em função da velocidade média local do sistema:</p>
+      <div class="cmd-box"><span class="code">1.0   3.0   6.0   8.0
+1.0   0.3   0.1   0.01</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      <ul>
+        <li><strong>Primeira linha:</strong> distância média local percorrida entre 3 passos de tempo consecutivos (em graus).</li>
+        <li><strong>Segunda linha:</strong> limite máximo do custo de suavidade aplicado para cada limiar da primeira linha.</li>
+      </ul>
+      <p>Na prática: se o deslocamento médio for de até <code class="inline">1.0°</code>, o TRACK usa suavização <code class="inline">1.0</code> (mais permissiva a mudanças de direção em sistemas lentos); se o sistema estiver se movendo rápido (<code class="inline">8.0°</code>), aplica <code class="inline">0.01</code> (altamente restrita, exigindo trajetórias suaves). Para fins didáticos, manteremos o arquivo original.</p>
+
+      <div class="warning">
+        <strong>Atenção:</strong> Assim como no <code class="inline">zone.dat</code>, nunca quebre o espaçamento tabular do <code class="inline">adapt.dat</code>.
+      </div>
+
+      <h2>1.3. Criação dos Links Simbólicos Obrigatórios (<code class="inline">zone.dat0</code> e <code class="inline">adapt.dat0</code>)</h2>
+      <p>Durante a leitura dos parâmetros regionais e adaptativos, o executável do TRACK procura pelos sufixos <code class="inline">0</code> (<code class="inline">zone.dat0</code> e <code class="inline">adapt.dat0</code>). Crie os links simbólicos dentro de <code class="inline">data/</code> para evitar erros de arquivo não encontrado:</p>
+
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ln -s zone.dat ~/TRACK-1.5.4/data/zone.dat0</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ln -s adapt.dat ~/TRACK-1.5.4/data/adapt.dat0</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: CONFIGURANDO RSPLICE E RUNDATIN                                -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <p>Dentro do TRACK, os arquivos de inicialização possuem extensão <code class="inline">.in</code>. Eles são arquivos de texto simples onde <strong>cada linha equivale exatamente à resposta de uma pergunta</strong> que o programa faz no terminal.</p>
+
+      <div class="callout">
+        <strong>Exemplo de estrutura interna e fluxo dos arquivos <code class="inline">.in</code>:</strong><br>
+        <code class="inline">0</code> (Linha 1) → <code class="inline">y</code> (Linha 2) → <code class="inline">1</code> (Linha 3) → <code class="inline">n</code> (Linha 4)...<br><br>
+        <strong>Papel de cada arquivo e como o <code class="inline">master</code> manipula os templates via <code class="inline">sed</code>:</strong>
+        <ul style="margin: 6px 0 0 0;">
+          <li><strong><code class="inline">rundatin</code> + <code class="inline">initial</code>:</strong> Executam a etapa principal de leitura dos campos meteorológicos, projeção da grade, detecção dos centros (feature points) e rastreamento (tracking) em cada bloco temporal. Tags como <code class="inline">1#</code> e <code class="inline">32!</code> são substituídas automaticamente pelo frame inicial e final de cada bloco, e <code class="inline">%INITIAL%</code> aponta para o arquivo de grade.</li>
+          <li><strong><code class="inline">RSPLICE.in</code>:</strong> Responsável pelas perguntas de pós-processamento, emenda temporal (<em>matching</em>) de trajetórias entre temporadas/blocos e filtragem por duração e deslocamento mínimo. A linha <code class="inline">12!</code> indica o número de blocos (<code class="inline">E = 12</code>) e recebe logo abaixo, de forma automática, a lista de arquivos <code class="inline">objout.new</code> e <code class="inline">tdump</code> de cada bloco.</li>
+        </ul>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="abrirSubAba('ref-rundatin', this)">Guia: rundatin (54 linhas)</button>
+        <button class="sub-tab-btn" onclick="abrirSubAba('ref-initial', this)">Guia: initial (19 linhas)</button>
+        <button class="sub-tab-btn" onclick="abrirSubAba('ref-rsplice', this)">Guia: RSPLICE.in (22 linhas)</button>
+      </div>
+
+      <!-- SUB-ABA RUNDATIN -->
+      <div id="ref-rundatin" class="sub-panel active">
+        <input type="text" class="search-bar" placeholder="Buscar parâmetro no rundatin (ex: threshold, frame, dmax, sphery)..." onkeyup="filtrarTabela('tbl-rundatin', this.value)">
+        <table id="tbl-rundatin">
+          <thead><tr><th>Linha</th><th>Padrão</th><th>Pergunta do TRACK &amp; Explicação</th></tr></thead>
+          <tbody>
+            <tr class="section-row"><td colspan="3">Bloco A — Abertura e Chamada do arquivo initial (Linhas 1 a 3)</td></tr>
+            <tr><td class="line-num">Linha 1</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Carregar mapa de países (country map)?</span><span class="desc-sub">'y' ou 'n' (use 'n' em modo batch).</span></td></tr>
+            <tr><td class="line-num">Linha 2</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Usar arquivo de inicialização de grade existente?</span><span class="desc-sub">'0' = não; '1' = sim (lê o arquivo indicado na Linha 3).</span></td></tr>
+            <tr><td class="line-num">Linha 3</td><td><span class="val-badge">.../initial.T42_NH</span></td><td><span class="desc-main">Qual arquivo de inicialização é necessário?</span><span class="desc-sub">Neste instante o TRACK pausa e lê as 19 linhas do <code class="inline">initial</code> antes de seguir para a Linha 4.</span></td></tr>
+
+            <tr class="section-row"><td colspan="3">Bloco B — Escala, Limiar e Janela Temporal (Linhas 4 a 16)</td></tr>
+            <tr><td class="line-num">Linha 4–6</td><td><span class="val-badge">n / n / n</span></td><td><span class="desc-main">Utilitários espectrais / Objetos pré-existentes / Tendência temporal</span><span class="desc-sub">Três respostas <code class="inline">n</code> para rodar detecção direta no campo atual.</span></td></tr>
+            <tr><td class="line-num">Linha 7–8</td><td><span class="val-badge">y / 2.0e+1</span></td><td><span class="desc-main">Aplicar fator de escala (scaling) e valor multiplicador</span><span class="desc-sub">'y' ativa a multiplicação; Linha 8 define o fator (ex: <code class="inline">2.0e+1</code>).</span></td></tr>
+            <tr><td class="line-num">Linha 9</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Subtrair offset constante dos dados?</span><span class="desc-sub">'y' ou 'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 10</td><td><span class="val-badge">1.0</span></td><td><span class="desc-main">Limiar (threshold) de detecção</span><span class="desc-sub">Valor de corte (após a escala) para segmentar os objetos.</span></td></tr>
+            <tr><td class="line-num">Linha 11</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Tipo de interpolação/suavização para a nova grade</span><span class="desc-sub">'0' = smoopy (retangular); '1' = sphery (continuidade esférica global).</span></td></tr>
+            <tr><td class="line-num">Linha 12</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Adicionar outro campo sobre os objetos (ex: ondas planetárias removidas)?</span><span class="desc-sub">'y' ou 'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 13</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Tipo de extremo buscado (MAX ou MIN)</span><span class="desc-sub">'1' = MAX (ex: velocidade/vorticidade HN); '0' = MIN (ex: MSLP/vorticidade HS).</span></td></tr>
+            <tr><td class="line-num">Linha 14–16</td><td><span class="val-badge">30 / 1 / 63</span></td><td><span class="desc-main">Frame inicial / Intervalo entre frames / Frame final</span><span class="desc-sub">No template do <code class="inline">master</code>, usa-se <code class="inline">1#</code> e <code class="inline">32!</code> para fatiamento automático dos blocos.</span></td></tr>
+
+            <tr class="section-row"><td colspan="3">Bloco C — Identificação de Objetos e Otimização Sub-grade (Linhas 17 a 35)</td></tr>
+            <tr><td class="line-num">Linha 17</td><td><span class="val-badge">e</span></td><td><span class="desc-main">Tipo de busca de conectividade de vizinhança</span><span class="desc-sub">'e' = apenas arestas (4 vizinhos); 'v' = vértices e arestas (8 vizinhos).</span></td></tr>
+            <tr><td class="line-num">Linha 18</td><td><span class="val-badge">2</span></td><td><span class="desc-main">Tamanho mínimo do objeto (em número de pontos de grade)</span><span class="desc-sub">Descarta ruídos pontuais menores que este limite.</span></td></tr>
+            <tr><td class="line-num">Linha 19</td><td><span class="val-badge">7</span></td><td><span class="desc-main">Método de detecção dos feature points (centros)</span><span class="desc-sub">'7' = ajuste de superfície B-spline + otimização local (sub-grade).</span></td></tr>
+            <tr><td class="line-num">Linha 20–25</td><td><span class="val-badge">n / 0 / n / n / n / n</span></td><td><span class="desc-main">Anisotropia (n), Interpolador local smoopy (0) e filtros de pontos (n)</span><span class="desc-sub">Mantém configuração limpa sem descartar máximos secundários antes do tracking.</span></td></tr>
+            <tr><td class="line-num">Linha 26–28</td><td><span class="val-badge">0. / y / 1</span></td><td><span class="desc-main">Suavização SPHERY (0.) e continuidade C1 nos polos (y / 1)</span><span class="desc-sub">Evita singularidades nos polos durante o ajuste esférico.</span></td></tr>
+            <tr><td class="line-num">Linha 29–30</td><td><span class="val-badge">0 / 0.</span></td><td><span class="desc-main">Manter máximos de borda (0) e suavização SMOOPY (0.)</span><span class="desc-sub">Interpolação B-spline exata.</span></td></tr>
+            <tr><td class="line-num">Linha 31–32</td><td><span class="val-badge">y / d</span></td><td><span class="desc-main">Otimização restrita usando arquivo padrão</span><span class="desc-sub">Lê <code class="inline">data/constraints.dat.reg</code>.</span></td></tr>
+            <tr><td class="line-num">Linha 33–35</td><td><span class="val-badge">n / n / 0</span></td><td><span class="desc-main">Gravar contorno completo (n) e plots de detecção (n / 0)</span><span class="desc-sub">Grava apenas os centros detectados em <code class="inline">objout</code>.</span></td></tr>
+
+            <tr class="section-row"><td colspan="3">Bloco D — Rastreamento / Tracking (Linhas 36 a 54)</td></tr>
+            <tr><td class="line-num">Linha 36–37</td><td><span class="val-badge">n / n</span></td><td><span class="desc-main">Rotacionar polo (n) / Carregar tracks prontos (n)</span><span class="desc-sub">Inicia rastreamento novo.</span></td></tr>
+            <tr><td class="line-num">Linha 38–39</td><td><span class="val-badge">0.2 / 0.8</span></td><td><span class="desc-main">Pesos w1 e w2 da função custo</span><span class="desc-sub">w1 + w2 = 1 (suavidade de direção e velocidade).</span></td></tr>
+            <tr><td class="line-num">Linha 40–42</td><td><span class="val-badge">n / y / y</span></td><td><span class="desc-main">Frames ausentes (n), <code class="inline">zone.dat0</code> (y) e <code class="inline">adapt.dat0</code> (y)</span><span class="desc-sub">Ativa os limites regionais e adaptativos configurados na Aba 1.</span></td></tr>
+            <tr><td class="line-num">Linha 43–44</td><td><span class="val-badge">6. / 1.</span></td><td><span class="desc-main">Parâmetros <code class="inline">dmax</code> (graus) e <code class="inline">phimax</code> (penalidade)</span><span class="desc-sub">Controlam o salto máximo permitido e a criação/quebra de trajetórias.</span></td></tr>
+            <tr><td class="line-num">Linha 45–51</td><td><span class="val-badge">n / n / n / y / n / y / y</span></td><td><span class="desc-main">Execução da minimização forward/backward e confirmação zonal/adaptativa</span><span class="desc-sub">Otimiza todas as trajetórias e grava <code class="inline">tdump</code>.</span></td></tr>
+            <tr><td class="line-num">Linha 52–54</td><td><span class="val-badge">0 / 0 / n</span></td><td><span class="desc-main">Encerramento sem plots adicionais</span><span class="desc-sub">Finaliza o programa.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SUB-ABA INITIAL -->
+      <div id="ref-initial" class="sub-panel">
+        <table id="tbl-initial">
+          <thead><tr><th>Linha</th><th>Padrão</th><th>Pergunta do TRACK &amp; Explicação</th></tr></thead>
+          <tbody>
+            <tr><td class="line-num">Linha 1</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Qual o formato dos dados de entrada?</span><span class="desc-sub">'0' = binário UNIX; '4' = NetCDF.</span></td></tr>
+            <tr><td class="line-num">Linha 2</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Os frames são separados por caractere de nova linha (newline)?</span><span class="desc-sub">Usado quando Linha 1 = '0' (binário).</span></td></tr>
+            <tr><td class="line-num">Linha 3–4</td><td><span class="val-badge">0 / y</span></td><td><span class="desc-main">Transladar grade em longitude (0) e tornar periódica (y)</span><span class="desc-sub">Adiciona coluna de fechamento global (ex: 128 → 129).</span></td></tr>
+            <tr><td class="line-num">Linha 5</td><td><span class="val-badge">g</span></td><td><span class="desc-main">Qual norma de distância é necessária?</span><span class="desc-sub">'g' = geodésica (esférica); 'e' = euclidiana.</span></td></tr>
+            <tr><td class="line-num">Linha 6–10</td><td><span class="val-badge">y / 1 / 0 / s / 2</span></td><td><span class="desc-main">Projeção Azimutal Estereográfica em hemisfério único</span><span class="desc-sub">Evita distorções polares da grade lat-long regular.</span></td></tr>
+            <tr><td class="line-num">Linha 11–12</td><td><span class="val-badge">90. / 0.</span></td><td><span class="desc-main">Polo de origem da projeção (Lat, Lon)</span><span class="desc-sub"><code class="inline">90. / 0.</code> para Hemisfério Norte; <code class="inline">-90. / 0.</code> para Hemisfério Sul.</span></td></tr>
+            <tr><td class="line-num">Linha 13–16</td><td><span class="val-badge">1 / 129 / 1 / 64</span></td><td><span class="desc-main">Recorte em índices de grade (<code class="inline">xng1, xng2, ylt1, ylt2</code>)</span><span class="desc-sub">Define a sub-região extraída da grade original.</span></td></tr>
+            <tr><td class="line-num">Linha 17–19</td><td><span class="val-badge">0 / 150 / 150</span></td><td><span class="desc-main">Resolução da grade projetada (número de pontos X e Y)</span><span class="desc-sub">Define uma malha interpolada de 150 × 150 pontos.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SUB-ABA RSPLICE -->
+      <div id="ref-rsplice" class="sub-panel">
+        <table id="tbl-rsplice">
+          <thead><tr><th>Linha</th><th>Valor</th><th>Pergunta do TRACK (em Português) &amp; Ação do <code class="inline">master</code></th></tr></thead>
+          <tbody>
+            <tr><td class="line-num">Linha 1</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja carregar um mapa de países ('y' ou 'n')?</span><span class="desc-sub">Sem mapa de países em modo automático.</span></td></tr>
+            <tr><td class="line-num">Linha 2</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Deseja usar uma inicialização existente ('0' para não, '1' para sim)?</span><span class="desc-sub">'1' = usar arquivo de inicialização já configurado.</span></td></tr>
+            <tr><td class="line-num">Linha 3</td><td><span class="val-badge">initial</span></td><td><span class="desc-main">Qual arquivo de inicialização é necessário?</span><span class="desc-sub">O <code class="inline">sed</code> substitui <code class="inline">initial</code> pelo caminho completo <code class="inline">$DIR3/initial</code>.</span></td></tr>
+            <tr><td class="line-num">Linha 4</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Deseja combinar conjuntos de trajetórias existentes e/ou realizar análises estatísticas ('y' ou 'n')?</span><span class="desc-sub">'y' entra no menu de rotinas de pós-processamento.</span></td></tr>
+            <tr><td class="line-num">Linha 5</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Qual rotina de análise deseja utilizar?</span><span class="desc-sub">'1' = combinar conjuntos de trajetórias, analisar e exibir.</span></td></tr>
+            <tr><td class="line-num">Linha 6</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja usar um arquivo combinado de trajetórias já existente ('y' ou 'n')?</span><span class="desc-sub">'n' cria uma nova combinação a partir dos blocos individuais.</span></td></tr>
+            <tr><td class="line-num">Linha 7</td><td><span class="val-badge">1</span></td><td><span class="desc-main">Deseja apenas somar conjuntos ('0') ou fazer emenda/matching ('1')?</span><span class="desc-sub">'1' (matching) costura trajetórias que atravessam a fronteira entre blocos sobrepostos.</span></td></tr>
+            <tr><td class="line-num">Linha 8</td><td><span class="val-badge">12!</span></td><td><span class="desc-main">Quantos conjuntos de dados (blocos) serão combinados?</span><span class="desc-sub">Número de blocos (<code class="inline">E = 12</code>). O <code class="inline">sed</code> substitui <code class="inline">12!</code> por <code class="inline">12</code> e injeta os arquivos abaixo.</span></td></tr>
+            <tr class="inject-row"><td colspan="3">↳ Injeção automática do <code class="inline">sed</code>: N trios de linhas (caminho <code class="inline">objout.new</code>, caminho <code class="inline">tdump</code> e primeiro frame de sobreposição: <code class="inline">1</code> ou <code class="inline">3</code>)</td></tr>
+            <tr><td class="line-num">Linha 9</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja verificar trajetórias divididas com base em IDs de objetos em comum e uni-las ('y' ou 'n')?</span><span class="desc-sub">'y' ou 'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 10</td><td><span class="val-badge">8</span></td><td><span class="desc-main">Informe o número mínimo e máximo de pontos em uma trajetória — Mínimo</span><span class="desc-sub">Persistência mínima exigida (ex: <code class="inline">8</code> timesteps = 2 dias em dados de 6h).</span></td></tr>
+            <tr><td class="line-num">Linha 11</td><td><span class="val-badge">1000000</span></td><td><span class="desc-main">Informe o número mínimo e máximo de pontos em uma trajetória — Máximo</span><span class="desc-sub">Teto máximo de duração (<code class="inline">1000000</code> = sem limite superior).</span></td></tr>
+            <tr><td class="line-num">Linha 12</td><td><span class="val-badge">y</span></td><td><span class="desc-main">Deseja filtrar as trajetórias por distância percorrida ('y' ou 'n')?</span><span class="desc-sub">'y' ativa o filtro de deslocamento mínimo (elimina sistemas estacionários).</span></td></tr>
+            <tr><td class="line-num">Linha 13</td><td><span class="val-badge">10.0</span></td><td><span class="desc-main">Qual distância mínima de filtragem é necessária (em graus na norma geodésica)?</span><span class="desc-sub">Ex: <code class="inline">10.0</code> graus (~1.100 km).</span></td></tr>
+            <tr><td class="line-num">Linha 14</td><td><span class="val-badge">s</span></td><td><span class="desc-main">Filtrar pelo deslocamento ao longo da trajetória ('t') ou distância entre início e fim ('s')?</span><span class="desc-sub">'s' = distância direta entre gênese e lise; 't' = distância total percorrida.</span></td></tr>
+            <tr><td class="line-num">Linha 15</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja filtrar de acordo com a intensidade do sistema ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 16</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja filtrar de acordo com a direção de propagação e/ou velocidade ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 17</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja restringir o intervalo de frames ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 18</td><td><span class="val-badge">a</span></td><td><span class="desc-main">Deseja usar todas as trajetórias ('a') ou uma trajetória selecionada ('s')?</span><span class="desc-sub">'a' grava todas as trajetórias aprovadas nos arquivos finais <code class="inline">ff_trs</code> e <code class="inline">ff_trs.nc</code>.</span></td></tr>
+            <tr><td class="line-num">Linha 19</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja obter as posições dos pontos de grade mais próximos ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 20</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja plotar os dados das trajetórias combinadas ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 21</td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja alterar o tempo de vida mínimo e re-plotar ou analisar outro conjunto ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+            <tr><td class="line-num">Linha 22</td><td><span class="val-badge">0</span></td><td><span class="desc-main">Deseja realizar alguma análise ou exibir resultados existentes ('0' para sair)?</span><span class="desc-sub">'0' encerra o <code class="inline">RSPLICE</code>.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: GERADOR INTERATIVO DE ARQUIVOS .IN                             -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Personalize os parâmetros da sua rodada abaixo. O arquivo é gerado em tempo real com quebra de linha padrão <strong>Linux/UNIX (<code class="inline">LF</code>)</strong> e pode ser baixado diretamente para a pasta do TRACK.</p>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="selecionarGerador('rundatin', this)">Gerar rundatin.in</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('initial', this)">Gerar initial.in</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('rsplice', this)">Gerar RSPLICE.in</button>
+      </div>
+
+      <div class="gen-grid">
+        <div>
+          <!-- FORM RUNDATIN -->
+          <div id="form-rundatin" class="gen-form">
+            <div class="form-card">
+              <h4>1. Caminho do Arquivo Initial (Linha 3)</h4>
+              <div class="form-row">
+                <div class="form-group full">
+                  <label>Caminho completo do arquivo initial (ou %INITIAL% para master):</label>
+                  <input type="text" id="in-init-path" value="/home/tracker/TRACK-1.5.4/data/initial.T42_NH" oninput="atualizarPreviews()">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h4>2. Escala, Threshold e Recorte Temporal (Linhas 7–16)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Aplicar escala? (Linha 7):</label>
+                  <select id="in-scale-yn" onchange="atualizarPreviews()">
+                    <option value="y" selected>y (Sim)</option>
+                    <option value="n">n (Não)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Fator de escala (Linha 8):</label>
+                  <input type="text" id="in-scale-val" value="2.0e+1" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Threshold / Limiar (Linha 10):</label>
+                  <input type="text" id="in-thresh" value="1.0" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Extremo buscado (Linha 13):</label>
+                  <select id="in-maxmin" onchange="atualizarPreviews()">
+                    <option value="1" selected>1 (MAX — Máximos)</option>
+                    <option value="0">0 (MIN — Mínimos)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Frame inicial (Linha 14 — ex: 30 ou 1#):</label>
+                  <input type="text" id="in-fstart" value="30" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Intervalo de frames (Linha 15):</label>
+                  <input type="number" id="in-fstep" value="1" min="1" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Frame final (Linha 16 — ex: 63 ou 32!):</label>
+                  <input type="text" id="in-fend" value="63" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Tamanho mín. objeto (Linha 18):</label>
+                  <input type="number" id="in-objsize" value="2" min="1" oninput="atualizarPreviews()">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h4>3. Parâmetros de Rastreamento (Linhas 38–44)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Peso w1 - Direção (Linha 38):</label>
+                  <input type="text" id="in-w1" value="0.2" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Peso w2 - Velocidade (Linha 39):</label>
+                  <input type="text" id="in-w2" value="0.8" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>dmax - Desloc. máx graus (Linha 43):</label>
+                  <input type="text" id="in-dmax" value="6." oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>phimax - Penalidade (Linha 44):</label>
+                  <input type="text" id="in-phimax" value="1." oninput="atualizarPreviews()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM INITIAL -->
+          <div id="form-initial" class="gen-form" style="display:none;">
+            <div class="form-card">
+              <h4>Configuração da Grade e Projeção (initial.in)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Formato do arquivo (Linha 1):</label>
+                  <select id="init-fmt" onchange="atualizarPreviews()">
+                    <option value="0" selected>0 (UNIX Binary .dat)</option>
+                    <option value="4">4 (NetCDF .nc)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Norma de distância (Linha 5):</label>
+                  <select id="init-norm" onchange="atualizarPreviews()">
+                    <option value="g" selected>g (Geodésica)</option>
+                    <option value="e">e (Euclidiana)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Latitude de origem (Linha 11):</label>
+                  <input type="text" id="init-lat0" value="90." oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Longitude de origem (Linha 12):</label>
+                  <input type="text" id="init-lon0" value="0." oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>xng1 / xng2 (Linhas 13–14):</label>
+                  <input type="text" id="init-xrange" value="1 / 129" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>ylt1 / ylt2 (Linhas 15–16):</label>
+                  <input type="text" id="init-yrange" value="1 / 64" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Pontos nova grade X (Linha 18):</label>
+                  <input type="number" id="init-nx" value="150" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Pontos nova grade Y (Linha 19):</label>
+                  <input type="number" id="init-ny" value="150" oninput="atualizarPreviews()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM RSPLICE -->
+          <div id="form-rsplice" class="gen-form" style="display:none;">
+            <div class="form-card">
+              <h4>Template de Emenda e Filtros (RSPLICE.in)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Arquivo initial (Linha 3):</label>
+                  <input type="text" id="rsp-init" value="initial" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Marcador de blocos (Linha 8 — ex: 12!):</label>
+                  <input type="text" id="rsp-blocks" value="12!" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Duração mínima em timesteps (Linha 10):</label>
+                  <input type="number" id="rsp-minpts" value="8" min="1" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Duração máxima em timesteps (Linha 11):</label>
+                  <input type="number" id="rsp-maxpts" value="1000000" min="1" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group">
+                  <label>Filtrar por distância? (Linha 12):</label>
+                  <select id="rsp-dist-yn" onchange="atualizarPreviews()">
+                    <option value="y" selected>y (Sim)</option>
+                    <option value="n">n (Não)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Distância mínima em graus (Linha 13):</label>
+                  <input type="text" id="rsp-dist" value="10.0" oninput="atualizarPreviews()">
+                </div>
+                <div class="form-group full">
+                  <label>Critério de distância (Linha 14):</label>
+                  <select id="rsp-dist-mode" onchange="atualizarPreviews()">
+                    <option value="s" selected>s (Start-to-finish — distância direta início-fim)</option>
+                    <option value="t">t (Along track — distância total percorrida)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREVIEW E DOWNLOAD -->
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" id="btn-baixar-atual" onclick="baixarArquivoAtual()">⬇ Baixar rundatin.in</button>
+            <button class="btn-download secondary" onclick="copiarPreviewAtual(this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;" id="preview-label">Preview: rundatin.in</div>
+          <div class="preview-code" id="preview-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let geradorAtivo = 'rundatin';
+
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function abrirSubAba(id, btn) {
+      const parent = btn.closest('.main-panel');
+      parent.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+      parent.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copiarBloco(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    function filtrarTabela(tableId, termo) {
+      const filtro = termo.toLowerCase();
+      document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
+        if (tr.classList.contains('section-row') || tr.classList.contains('inject-row')) {
+          tr.style.display = filtro === '' ? '' : 'none';
+          return;
+        }
+        tr.style.display = tr.innerText.toLowerCase().includes(filtro) ? '' : 'none';
+      });
+    }
+
+    function selecionarGerador(tipo, btn) {
+      geradorAtivo = tipo;
+      document.querySelectorAll('.gen-form').forEach(f => f.style.display = 'none');
+      document.getElementById('form-' + tipo).style.display = 'block';
+      btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const nomeArquivo = tipo === 'rsplice' ? 'RSPLICE.in' : tipo + '.in';
+      document.getElementById('btn-baixar-atual').innerText = '⬇ Baixar ' + nomeArquivo;
+      document.getElementById('preview-label').innerText = 'Preview: ' + nomeArquivo;
+      atualizarPreviews();
+    }
+
+    function gerarConteudo(tipo) {
+      if (tipo === 'rundatin') {
+        const initPath = document.getElementById('in-init-path').value.trim();
+        const scaleYn = document.getElementById('in-scale-yn').value;
+        const scaleVal = document.getElementById('in-scale-val').value.trim();
+        const thresh = document.getElementById('in-thresh').value.trim();
+        const maxmin = document.getElementById('in-maxmin').value;
+        const fstart = document.getElementById('in-fstart').value.trim();
+        const fstep = document.getElementById('in-fstep').value;
+        const fend = document.getElementById('in-fend').value.trim();
+        const objsize = document.getElementById('in-objsize').value;
+        const w1 = document.getElementById('in-w1').value.trim();
+        const w2 = document.getElementById('in-w2').value.trim();
+        const dmax = document.getElementById('in-dmax').value.trim();
+        const phimax = document.getElementById('in-phimax').value.trim();
+
+        const linhas = [
+          'n', '1', initPath, 'n', 'n', 'n',
+          scaleYn, ...(scaleYn === 'y' ? [scaleVal] : []),
+          'n', thresh, '1', 'n', maxmin,
+          fstart, fstep, fend,
+          'e', objsize, '7', 'n', '0', 'n', 'n', 'n', 'n',
+          '0.', 'y', '1', '0', '0.', 'y', 'd', 'n', 'n', '0',
+          'n', 'n', w1, w2, 'n', 'y', 'y', dmax, phimax,
+          'n', 'n', 'n', 'y', 'n', 'y', 'y', '0', '0', 'n'
+        ];
+        return linhas.join('\n');
+      }
+
+      if (tipo === 'initial') {
+        const fmt = document.getElementById('init-fmt').value;
+        const norm = document.getElementById('init-norm').value;
+        const lat0 = document.getElementById('init-lat0').value.trim();
+        const lon0 = document.getElementById('init-lon0').value.trim();
+        const xr = document.getElementById('init-xrange').value.split('/').map(s => s.trim());
+        const yr = document.getElementById('init-yrange').value.split('/').map(s => s.trim());
+        const nx = document.getElementById('init-nx').value;
+        const ny = document.getElementById('init-ny').value;
+
+        const linhas = [
+          fmt,
+          ...(fmt === '0' ? ['y'] : []),
+          '0', 'y', norm, 'y', '1', '0', 's', '2',
+          lat0, lon0,
+          xr[0] || '1', xr[1] || '129',
+          yr[0] || '1', yr[1] || '64',
+          '0', nx, ny
+        ];
+        return linhas.join('\n');
+      }
+
+      if (tipo === 'rsplice') {
+        const init = document.getElementById('rsp-init').value.trim();
+        const blocks = document.getElementById('rsp-blocks').value.trim();
+        const minpts = document.getElementById('rsp-minpts').value;
+        const maxpts = document.getElementById('rsp-maxpts').value;
+        const distYn = document.getElementById('rsp-dist-yn').value;
+        const dist = document.getElementById('rsp-dist').value.trim();
+        const distMode = document.getElementById('rsp-dist-mode').value;
+
+        const linhas = [
+          'n', '1', init, 'y', '1', 'n', '1', blocks, 'n',
+          minpts, maxpts,
+          distYn, ...(distYn === 'y' ? [dist, distMode] : []),
+          'n', 'n', 'n', 'a', 'n', 'n', 'n', '0'
+        ];
+        return linhas.join('\n');
+      }
+    }
+
+    function atualizarPreviews() {
+      document.getElementById('preview-box').textContent = gerarConteudo(geradorAtivo);
+    }
+
+    function baixarArquivoAtual() {
+      const conteudo = gerarConteudo(geradorAtivo) + '\n';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = geradorAtivo === 'rsplice' ? 'RSPLICE.in' : geradorAtivo + '.in';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarPreviewAtual(btn) {
+      const texto = document.getElementById('preview-box').textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+
+    atualizarPreviews();
+  </script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 5 — Filtragem Espectral (Harmônicos Esféricos T42) no TRACK 1.5.4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Sub-abas */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Caixas de Código */
+    .cmd-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.86rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr.section-row td {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    tr.diff-row td {
+      background: #fefce8;
+    }
+    .line-num {
+      font-family: "Fira Code", Consolas, monospace;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      width: 76px;
+    }
+    .val-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #4ade80;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .val-badge.alt {
+      background: #1e3a8a;
+      color: #93c5fd;
+    }
+    .desc-main { font-weight: 600; color: #0f172a; display: block; }
+    .desc-sub { color: var(--muted); font-size: 0.83rem; display: block; margin-top: 2px; }
+
+    /* Gerador Interativo */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      color: #4ade80;
+      max-height: 440px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+    }
+    .search-bar {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  
+  </style>
+</head>
+<body>
+    <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">
+  ← Voltar</a>
+  <div class="container">
+    <h1>MÓDULO 5 — FILTRAGEM ESPECTRAL (HARMÔNICOS ESFÉRICOS)</h1>
+    <p class="subtitle">Decomposição de Cholesky (Única Vez) e Filtragem Espacial T42 com Filtro de Hoskins</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Passo a Passo no Terminal</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Mapeamento Linha a Linha (36 linhas)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Gerador Interativo (.in)</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: PASSO A PASSO NO TERMINAL                                      -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>A etapa de filtragem espectral decompõe o campo de vorticidade em <strong>harmônicos esféricos</strong> (truncamento triangular <strong>T42</strong>), remove as ondas planetárias estacionárias (números de onda <code class="inline">0</code> a <code class="inline">5</code>), aplica o filtro suavizador de <strong>Hoskins</strong> (<code class="inline">0.1</code>) para evitar oscilações de Gibbs e interpola o resultado para uma grade Gaussiana regular (<code class="inline">128 × 64</code>).</p>
+
+      <div class="callout">
+        <strong>Por que dividir este módulo em 2 etapas?</strong><br>
+        Como a grade original do ERA5 (<code class="inline">1440 × 719</code>) não é uma grade Gaussiana nativa, o TRACK resolve a decomposição espectral pelo método dos <strong>Mínimos Quadrados (Least Squares)</strong> usando uma matriz de decomposição de Cholesky. O cálculo dessa matriz é pesado, mas depende <strong>apenas da geometria da grade (<code class="inline">1440×719</code>) e do truncamento (<code class="inline">T42</code>)</strong> — por isso calculamos e salvamos o arquivo de Cholesky <strong>uma única vez</strong> e o reutilizamos em todas as rodadas futuras!
+      </div>
+
+      <h2>Etapa 5.1 — Criação do Arquivo de Cholesky (Executar APENAS UMA ÚNICA VEZ)</h2>
+      <p>Utilize apenas <strong>1 frame</strong> (<code class="inline">fs=1, fr=1, fe=1</code>) de qualquer arquivo de vorticidade na grade <code class="inline">1440 × 719</code> para gerar e gravar a matriz de Cholesky na pasta <code class="inline">spectral/</code>:</p>
+
+      <h3>Execução Automatizada (com <code class="inline">cholesky_ERA5.in</code> gerado na Aba 3)</h3>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i vorticy/ERA5_VOR800_JJA2002.dat -f chol &lt; cholesky_ERA5.in</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h3>Execução Manual Interativa (Recomendado para acompanhar o progresso)</h3>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i vorticy/ERA5_VOR800_JJA2002.dat -f chol</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="warning">
+        <strong>Paciência nesta etapa:</strong> Quando o terminal exibir <code class="inline">creating normal equations matrix for least squares spectral fit</code>, o processo levará vários minutos (dependendo do processador e da RAM). Ao concluir, responda <code class="inline">y</code> para salvar e dê o nome único <code class="inline">ERA5-T42-1440-719</code>.
+      </div>
+
+      <p>Verifique se o arquivo de Cholesky foi salvo dentro de <code class="inline">spectral/</code>:</p>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ls -lh spectral/</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>Etapa 5.2 — Filtragem Espectral dos Campos (<code class="inline">specfil</code>)</h2>
+      <p>Com o arquivo <code class="inline">spectral/ERA5-T42-1440-719</code> pronto, a filtragem de todos os 368 frames leva apenas alguns segundos. Note que o parâmetro <code class="inline">-f filt</code> define um sufixo exclusivo para os arquivos de saída e controle (<code class="inline">lock</code>), permitindo rodar múltiplas instâncias em paralelo no módulo de automação.</p>
+
+      <h3>Execução Automatizada (com <code class="inline">specfilt_ERA5.in</code> gerado na Aba 3)</h3>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i vorticy/ERA5_VOR800_JJA2002.dat -f filt &lt; specfilt_ERA5.in</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h3>Execução Manual Interativa</h3>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">bin/track.linux -i vorticy/ERA5_VOR800_JJA2002.dat -f filt</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p><strong>Saída esperada no terminal:</strong></p>
+      <div class="output-box">File /home/tracker//TRACK-1.5.4/spectral/ERA5-T42-1440-719 opened for 'r'
+****INFORMATION****, RMS error for harmonic LS = 3.842932e-05
+...
+FRAME 368
+****INFORMATION****, RMS error for harmonic LS = 4.366755e-05
+****WARNING****, EOF has been detected.</div>
+
+      <h2>Etapa 5.3 — Mover e Renomear o Arquivo Filtrado</h2>
+      <p>O TRACK grava o campo filtrado dentro de <code class="inline">outdat/</code> com o nome <code class="inline">specfil.filt_band000</code> (onde <code class="inline">band000</code> corresponde à banda mantida com máscara <code class="inline">1</code>). Mova-o para a subpasta de entrada padronizada com o sufixo <code class="inline">-filt.dat</code>:</p>
+
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">mkdir -p indat/vorticy_filt</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">mv outdat/specfil.filt_band000 indat/vorticy_filt/ERA5_VOR800_JJA_2002-filt.dat</span><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="success">
+        <strong>PRONTO PARA O RASTREAMENTO:</strong> O arquivo <code class="inline">ERA5_VOR800_JJA_2002-filt.dat</code> já está na grade Gaussiana <code class="inline">128 × 64</code> e filtrado na banda sinótica T42 (<code class="inline">6–42</code>). Avance para o próximo módulo: <strong>Geração das Trilhas (Tracking)</strong>.
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: MAPEAMENTO LINHA A LINHA (COMPARATIVO CHOLESKY VS FILTRAGEM)   -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <p>Os arquivos <code class="inline">cholesky_ERA5.in</code> e <code class="inline">specfilt_ERA5.in</code> compartilham quase a mesma sequência de <strong>36 linhas</strong>, mudando apenas o <strong>frame final</strong> (Linha 16) e o <strong>carregamento vs. gravação da matriz de Cholesky</strong> (Linhas 35 e 36, destacadas em amarelo abaixo).</p>
+
+      <input type="text" class="search-bar" placeholder="Buscar etapa ou parâmetro (ex: Cholesky, T42, banda, Hoskins, Gaussiana)..." onkeyup="filtrarTabela('tbl-specfilt', this.value)">
+
+      <table id="tbl-specfilt">
+        <thead>
+          <tr>
+            <th>Linha</th>
+            <th>Cholesky</th>
+            <th>Filtragem</th>
+            <th>Pergunta do TRACK (em Português) &amp; Explicação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-row"><td colspan="4">Bloco A — Leitura do Arquivo Binário de Vorticidade (Linhas 1 a 13)</td></tr>
+          <tr><td class="line-num">Linha 1</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja carregar um mapa de países ('y' ou 'n')?</span><span class="desc-sub">'n' para processamento sem interface gráfica.</span></td></tr>
+          <tr><td class="line-num">Linha 2</td><td><span class="val-badge alt">0</span></td><td><span class="val-badge">0</span></td><td><span class="desc-main">Deseja usar uma inicialização existente ('0' para não, '1' para sim)?</span><span class="desc-sub">'0' cria <code class="inline">initial.chol</code> / <code class="inline">initial.filt</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 3</td><td><span class="val-badge alt">0</span></td><td><span class="val-badge">0</span></td><td><span class="desc-main">Qual o formato dos dados de entrada?</span><span class="desc-sub">'0' = formato binário UNIX (<code class="inline">.dat</code> gerado no Módulo 4).</span></td></tr>
+          <tr><td class="line-num">Linha 4</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Os frames são separados por caractere de nova linha (newline)?</span><span class="desc-sub">'y' — padrão dos arquivos binários gravados pelo próprio TRACK.</span></td></tr>
+          <tr><td class="line-num">Linha 5</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">Deseja transladar a grade em longitude ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+          <tr><td class="line-num">Linha 6</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Os dados contêm o Equador; deseja mantê-lo ('y' ou 'n')?</span><span class="desc-sub">'y' (os polos já foram removidos no Módulo 4, grade é <code class="inline">1440 × 719</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 7</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">Tornar a grade periódica em longitude ('y' ou 'n')?</span><span class="desc-sub">'n' — não é necessário para a decomposição espectral.</span></td></tr>
+          <tr><td class="line-num">Linha 8</td><td><span class="val-badge alt">g</span></td><td><span class="val-badge">g</span></td><td><span class="desc-main">Qual norma de distância é necessária: euclidiana ('e') ou geodésica ('g')?</span><span class="desc-sub">'g' = geodésica.</span></td></tr>
+          <tr><td class="line-num">Linha 9</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">É necessária uma projeção cartográfica diferente de Plate Carrée ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+          <tr><td class="line-num">Linha 10–11</td><td><span class="val-badge alt">1 / 1440</span></td><td><span class="val-badge">1 / 1440</span></td><td><span class="desc-main">Área de busca na direção X (<code class="inline">X_ini</code> e <code class="inline">X_fim</code>)</span><span class="desc-sub">Domínio global completo em longitude.</span></td></tr>
+          <tr><td class="line-num">Linha 12–13</td><td><span class="val-badge alt">1 / 719</span></td><td><span class="val-badge">1 / 719</span></td><td><span class="desc-main">Área de busca na direção Y (<code class="inline">Y_ini</code> e <code class="inline">Y_fim</code>)</span><span class="desc-sub">Domínio global completo em latitude.</span></td></tr>
+
+          <tr class="section-row"><td colspan="4">Bloco B — Parametrização da Decomposição Espectral e Bandas (Linhas 14 a 34)</td></tr>
+          <tr><td class="line-num">Linha 14</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Deseja utilizar rotinas de análise/filtragem espectral ('y' ou 'n')?</span><span class="desc-sub">'y'.</span></td></tr>
+          <tr><td class="line-num">Linha 15</td><td><span class="val-badge alt">4</span></td><td><span class="val-badge">4</span></td><td><span class="desc-main">Qual rotina de análise deseja utilizar?</span><span class="desc-sub">Opção <code class="inline">4</code> = filtragem espectral por decomposição em harmônicos esféricos.</span></td></tr>
+          <tr class="diff-row"><td class="line-num">Linha 16–18</td><td><span class="val-badge alt">1 / 1 / 1</span></td><td><span class="val-badge">1 / 1 / 1000</span></td><td><span class="desc-main">Frame inicial, passo e frame final (<code class="inline">fs, fr, fe</code>)</span><span class="desc-sub">Para Cholesky usa-se apenas <code class="inline">1</code> frame; para a filtragem completa usa-se <code class="inline">1000</code> para varrer toda a série até o EOF.</span></td></tr>
+          <tr><td class="line-num">Linha 19</td><td><span class="val-badge alt">0</span></td><td><span class="val-badge">0</span></td><td><span class="desc-main">Método espectral: Mínimos Quadrados ('0'), Transformada Rápida ('1') ou DCT ('2')?</span><span class="desc-sub">'0' = Mínimos Quadrados (necessário para grades não-Gaussianas como <code class="inline">1440 × 719</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 20</td><td><span class="val-badge alt">0</span></td><td><span class="val-badge">0</span></td><td><span class="desc-main">Decomposição espectral completa ('0') ou subtração de banda ('1')?</span><span class="desc-sub">'0' = decomposição completa.</span></td></tr>
+          <tr><td class="line-num">Linha 21</td><td><span class="val-badge alt">42</span></td><td><span class="val-badge">42</span></td><td><span class="desc-main">Qual truncamento espectral triangular é necessário?</span><span class="desc-sub"><code class="inline">42</code> (T42 — padrão clássico para ciclones e sistemas sinóticos).</span></td></tr>
+          <tr><td class="line-num">Linha 22</td><td><span class="val-badge alt">0</span></td><td><span class="val-badge">0</span></td><td><span class="desc-main">Usar arquivos mapeados em memória (<code class="inline">mmap</code>: '0' não, '1' sim)?</span><span class="desc-sub">'0' (requer apenas ~13.7 MB de RAM).</span></td></tr>
+          <tr><td class="line-num">Linha 23</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Exportar os campos filtrados em uma nova grade Gaussiana ('y' ou 'n')?</span><span class="desc-sub">'y' reduz a grade pesada <code class="inline">1440 × 719</code> para a grade Gaussiana T42 (<code class="inline">128 × 64</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 24</td><td><span class="val-badge alt">1</span></td><td><span class="val-badge">1</span></td><td><span class="desc-main">Ler grade de arquivo ('0') ou criar grade Gaussiana ('1')?</span><span class="desc-sub">'1' cria automaticamente a grade Gaussiana quadrática.</span></td></tr>
+          <tr><td class="line-num">Linha 25</td><td><span class="val-badge alt">42</span></td><td><span class="val-badge">42</span></td><td><span class="desc-main">Especifique o truncamento da nova grade Gaussiana</span><span class="desc-sub"><code class="inline">42</code> → gera <code class="inline">NLNG = 128</code> e <code class="inline">NLAT = 64</code>.</span></td></tr>
+          <tr><td class="line-num">Linha 26</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">Incluir ponto extra de sobreposição longitudinal (wrap-around: 'y' ou 'n')?</span><span class="desc-sub">'n' (será adicionado posteriormente no arquivo <code class="inline">initial</code> do tracking).</span></td></tr>
+          <tr><td class="line-num">Linha 27</td><td><span class="val-badge alt">2</span></td><td><span class="val-badge">2</span></td><td><span class="desc-main">Quantas bandas espectrais são necessárias (em número de onda total)?</span><span class="desc-sub"><code class="inline">2</code> bandas (uma para ondas planetárias e outra para escala sinótica).</span></td></tr>
+          <tr><td class="line-num">Linha 28–30</td><td><span class="val-badge alt">0 / 5 / 42</span></td><td><span class="val-badge">0 / 5 / 42</span></td><td><span class="desc-main">Fronteiras das bandas (<code class="inline">Boundary 1, 2 e 3</code>)</span><span class="desc-sub">Banda 1: ondas <code class="inline">0–5</code> (escala planetária); Banda 2: ondas <code class="inline">5–42</code> (escala sinótica).</span></td></tr>
+          <tr><td class="line-num">Linha 31–32</td><td><span class="val-badge alt">0 / 1</span></td><td><span class="val-badge">0 / 1</span></td><td><span class="desc-main">Máscara das bandas (<code class="inline">0</code> = remover/mascarar, <code class="inline">1</code> = manter)</span><span class="desc-sub">Remove ondas planetárias (<code class="inline">0–5</code>) e retém apenas a banda sinótica (<code class="inline">5–42</code>).</span></td></tr>
+          <tr><td class="line-num">Linha 33</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Aplicar filtragem adicional de Hoskins ('y' ou 'n')?</span><span class="desc-sub">'y' aplica amortecimento suave nos números de onda mais altos para evitar fenômeno de Gibbs.</span></td></tr>
+          <tr><td class="line-num">Linha 34</td><td><span class="val-badge alt">0.1</span></td><td><span class="val-badge">0.1</span></td><td><span class="desc-main">Qual o valor da constante de corte do filtro de Hoskins?</span><span class="desc-sub"><code class="inline">0.1</code> (valor padrão recomendado na literatura de Hodges).</span></td></tr>
+          <tr><td class="line-num">Linha 35</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">n</span></td><td><span class="desc-main">Restringir valores extremos do campo antes da filtragem ('y' ou 'n')?</span><span class="desc-sub">'n'.</span></td></tr>
+
+          <tr class="section-row"><td colspan="4">Bloco C — Gravação vs. Leitura da Matriz de Cholesky (Linhas 36 a 38)</td></tr>
+          <tr class="diff-row"><td class="line-num">Linha 36</td><td><span class="val-badge alt">n</span></td><td><span class="val-badge">y</span></td><td><span class="desc-main">Carregar uma decomposição de Cholesky existente de <code class="inline">spectral/</code> ('y' ou 'n')?</span><span class="desc-sub"><code class="inline">n</code> na 1ª vez (calcula do zero); <code class="inline">y</code> nas filtragens seguintes (lê o arquivo pronto).</span></td></tr>
+          <tr class="diff-row"><td class="line-num">Linha 37</td><td><span class="val-badge alt">y</span></td><td><span class="val-badge">ERA5-T42-1440-719</span></td><td><span class="desc-main">No Cholesky: gravar matriz em arquivo ('y') / Na Filtragem: nome do arquivo a ler</span><span class="desc-sub">Na filtragem, lê diretamente <code class="inline">spectral/ERA5-T42-1440-719</code>.</span></td></tr>
+          <tr class="diff-row"><td class="line-num">Linha 38</td><td><span class="val-badge alt">ERA5-T42-1440-719</span></td><td><span class="val-badge">—</span></td><td><span class="desc-main">No Cholesky: nome único para salvar o arquivo em <code class="inline">spectral/</code></span><span class="desc-sub">Na filtragem esta pergunta não existe (o programa já inicia o loop nos frames e encerra ao atingir o EOF).</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: GERADOR INTERATIVO (.IN)                                       -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Selecione qual arquivo deseja gerar (<code class="inline">cholesky_ERA5.in</code> para a geração única da matriz ou <code class="inline">specfilt_ERA5.in</code> para filtrar suas séries temporais) e baixe o arquivo pronto com quebra de linha UNIX (<code class="inline">LF</code>).</p>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="selecionarGerador('cholesky', this)">1. Gerar cholesky_ERA5.in (Única vez)</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('specfilt', this)">2. Gerar specfilt_ERA5.in (Filtragem)</button>
+      </div>
+
+      <div class="gen-grid">
+        <div>
+          <div class="form-card">
+            <h4>Parâmetros Espectrais e de Grade</h4>
+            <div class="form-row">
+              <div class="form-group full">
+                <label>Nome do arquivo de Cholesky em <code class="inline">spectral/</code>:</label>
+                <input type="text" id="sp-chol-name" value="ERA5-T42-1440-719" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Pontos em X / Longitude (Linha 11):</label>
+                <input type="number" id="sp-nx" value="1440" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Pontos em Y sem polos (Linha 13):</label>
+                <input type="number" id="sp-ny" value="719" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Truncamento Triangular (Linhas 21 e 25):</label>
+                <input type="number" id="sp-trunc" value="42" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Corte do Filtro de Hoskins (Linha 34):</label>
+                <input type="text" id="sp-hoskins" value="0.1" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Fronteira 1 — Mínimo (Linha 28):</label>
+                <input type="number" id="sp-b1" value="0" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Fronteira 2 — Corte Planetário (Linha 29):</label>
+                <input type="number" id="sp-b2" value="5" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group">
+                <label>Fronteira 3 — Topo Espectral (Linha 30):</label>
+                <input type="number" id="sp-b3" value="42" oninput="atualizarPreview()">
+              </div>
+              <div class="form-group" id="grp-fend" style="display:none;">
+                <label>Frame final / teto (Linha 18):</label>
+                <input type="number" id="sp-fend" value="1000" oninput="atualizarPreview()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" id="btn-baixar" onclick="baixarArquivo()">⬇ Baixar cholesky_ERA5.in</button>
+            <button class="btn-download secondary" onclick="copiarPreview(this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;" id="preview-label">Preview: cholesky_ERA5.in</div>
+          <div class="preview-code" id="preview-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let modoGerador = 'cholesky';
+
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copiarBloco(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    function filtrarTabela(tableId, termo) {
+      const filtro = termo.toLowerCase();
+      document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
+        if (tr.classList.contains('section-row')) {
+          tr.style.display = filtro === '' ? '' : 'none';
+          return;
+        }
+        tr.style.display = tr.innerText.toLowerCase().includes(filtro) ? '' : 'none';
+      });
+    }
+
+    function selecionarGerador(modo, btn) {
+      modoGerador = modo;
+      btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('grp-fend').style.display = modo === 'specfilt' ? 'flex' : 'none';
+      const nome = modo === 'cholesky' ? 'cholesky_ERA5.in' : 'specfilt_ERA5.in';
+      document.getElementById('btn-baixar').innerText = '⬇ Baixar ' + nome;
+      document.getElementById('preview-label').innerText = 'Preview: ' + nome;
+      atualizarPreview();
+    }
+
+    function gerarConteudo() {
+      const cholName = document.getElementById('sp-chol-name').value.trim();
+      const nx = document.getElementById('sp-nx').value;
+      const ny = document.getElementById('sp-ny').value;
+      const trunc = document.getElementById('sp-trunc').value;
+      const hoskins = document.getElementById('sp-hoskins').value.trim();
+      const b1 = document.getElementById('sp-b1').value;
+      const b2 = document.getElementById('sp-b2').value;
+      const b3 = document.getElementById('sp-b3').value;
+      const fend = modoGerador === 'cholesky' ? '1' : document.getElementById('sp-fend').value;
+
+      const base = [
+        'n', '0', '0', 'y', 'n', 'y', 'n', 'g', 'n',
+        '1', nx, '1', ny,
+        'y', '4',
+        '1', '1', fend,
+        '0', '0', trunc, '0',
+        'y', '1', trunc, 'n',
+        '2', b1, b2, b3,
+        '0', '1',
+        'y', hoskins, 'n'
+      ];
+
+      if (modoGerador === 'cholesky') {
+        base.push('n', 'y', cholName);
+      } else {
+        base.push('y', cholName);
+      }
+
+      return base.join('\n');
+    }
+
+    function atualizarPreview() {
+      document.getElementById('preview-box').textContent = gerarConteudo();
+    }
+
+    function baixarArquivo() {
+      const conteudo = gerarConteudo() + '\n';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = modoGerador === 'cholesky' ? 'cholesky_ERA5.in' : 'specfilt_ERA5.in';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarPreview(btn) {
+      const texto = document.getElementById('preview-box').textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+
+    atualizarPreview();
+  </script>
+</body>
+</html>

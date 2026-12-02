@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 2 — Preparação dos Arquivos de Entrada (ERA5)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 {
+      color: #0f172a;
+      font-size: 1.75rem;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 38px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 20px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .user-config {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .user-config { grid-template-columns: 1fr; }
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .user-config label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.9rem;
+    }
+    .user-config input {
+      padding: 8px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .user-config input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .user-config .hint {
+      grid-column: 1 / -1;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .cmd-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 90px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .prompt {
+      color: var(--prompt);
+      user-select: none;
+    }
+    .dynamic-val {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .dynamic-val.filled {
+      color: #4ade80;
+    }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 36px 0;
+    }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+        .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  
+  </style>
+</head>
+
+<body>
+    <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">
+  ← Voltar</a>
+  <div class="container">
+    <h1>PREPARAÇÃO DOS ARQUIVOS DE ENTRADA</h1>
+    <p class="subtitle">Download, Organização e Conversão de Dados ERA5 (GRIB → NetCDF)</p>
+
+    <p>Neste módulo, vamos obter os dados meteorológicos da reanálise <strong>ERA5</strong>, organizar os diretórios de entrada do <strong>TRACK</strong> e converter os arquivos para o formato NetCDF compatível com o algoritmo de rastreamento.</p>
+
+    <div class="user-config">
+      <div class="field-group">
+        <label for="ubuntu-user">Seu usuário no Ubuntu:</label>
+        <input type="text" id="ubuntu-user" placeholder="ex: tracker" oninput="atualizarCampos()" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field-group">
+        <label for="data-path">Caminho da pasta de dados (WSL/Linux):</label>
+        <input type="text" id="data-path" placeholder="/mnt/d/curso_track/nc_data/wind" oninput="atualizarCampos()" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="hint">Preencha os campos acima para ajustar automaticamente os comandos de link simbólico abaixo. No WSL, a unidade <code class="inline">D:\</code> do Windows corresponde a <code class="inline">/mnt/d/</code>.</span>
+    </div>
+
+    <h2>ETAPA 1 — DOWNLOAD DOS DADOS ERA5</h2>
+
+    <h3>1.1. Onde baixar os arquivos</h3>
+    <p>Baixe os dados da reanálise ERA5 de sua preferência diretamente pelo portal do Climate Data Store (CDS) ou via script Python utilizando a API:</p>
+    <ul>
+      <li><strong>Portal Web (Interface):</strong> <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels?tab=download" target="_blank" rel="noopener">ERA5 Pressure Levels — Copernicus CDS</a></li>
+      <li><strong>Download Automatizado (Python):</strong> <a href="https://cds.climate.copernicus.eu/how-to-api" target="_blank" rel="noopener">Documentação oficial da CDS API</a></li>
+    </ul>
+
+    <div class="warning">
+      <strong>Atenção ao formato de download:</strong> Baixe os arquivos obrigatoriamente no formato <strong>GRIB (<code class="inline">.grib</code>)</strong>. No portal atual do CDS, a exportação direta em NetCDF está em fase experimental e gera estruturas internas que frequentemente causam erros de leitura no TRACK. Faremos a conversão para NetCDF manualmente com o CDO na Etapa 3.
+    </div>
+
+    <h3>1.2. Organização e Nomenclatura Didática</h3>
+    <p>O TRACK pode operar com arquivos multivariáveis ou campos em superfície (como pressão ao nível médio do mar — MSLP). Porém, para fins didáticos neste curso, vamos baixar <strong>uma variável por arquivo</strong> (vento zonal <code class="inline">U</code> e vento meridional <code class="inline">V</code>) seguindo o padrão de nomenclatura abaixo:</p>
+
+    <div class="callout">
+      <strong>Padrão de nome:</strong> <code class="inline">ERA5_[Variavel][Nivel_hPa]_[Trimestre_ou_Mes]_[ANO].grib</code>
+      <ul style="margin: 8px 0 0 0;">
+        <li><code class="inline">ERA5_U800_JJA_1994.grib</code> (Vento zonal em 800 hPa, trimestre JJA de 1994)</li>
+        <li><code class="inline">ERA5_V800_JJA_1994.grib</code> (Vento meridional em 800 hPa, trimestre JJA de 1994)</li>
+        <li><code class="inline">ERA5_MSLP_JAN_2016.grib</code> (Exemplo para pressão ao nível médio do mar)</li>
+      </ul>
+    </div>
+
+    <h2>ETAPA 2 — LINK SIMBÓLICO NA PASTA <code class="inline">indat</code></h2>
+    <p>O TRACK busca seus arquivos de entrada dentro do subdiretório <code class="inline">indat/</code>. Para evitar duplicar arquivos pesados no disco, salve seus arquivos <code class="inline">.grib</code> em uma pasta de fácil acesso e crie um <strong>link simbólico</strong> apontando para ela.</p>
+
+    <p>Primeiro, acesse o diretório de instalação do TRACK:</p>
+    <div class="cmd-box"><span class="prompt">~$ </span><span class="code">cd ~/TRACK-1.5.4</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>2.1. Opção A — Usando WSL (arquivos salvos no Windows)</h3>
+    <p>Se você salvou os dados em uma pasta do Windows (por exemplo, <code class="inline">D:\curso_track\nc_data\wind</code>), crie o link simbólico dentro de <code class="inline">indat/</code>:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ln -s <span class="dynamic-val path-val">/mnt/d/curso_track/nc_data/wind</span> /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/indat/wind</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>2.2. Opção B — Usando Linux Nativo</h3>
+    <p>Se estiver usando Linux diretamente, você pode salvar os dados em um disco externo/partição (como <code class="inline">/media/wind</code>) ou diretamente dentro de <code class="inline">indat/wind</code>:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">ln -s /media/wind /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/indat/wind</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h2>ETAPA 3 — CONVERSÃO DE GRIB PARA NETCDF (<code class="inline">.grib</code> → <code class="inline">.nc</code>)</h2>
+    <p>Com a pasta vinculada em <code class="inline">indat/wind</code>, utilize o <strong>CDO</strong> (Climate Data Operators) para converter os arquivos baixados para o formato NetCDF clássico exigido pelo TRACK.</p>
+
+    <h3>3.1. Converter o vento zonal (U)</h3>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">cdo -f nc copy indat/wind/ERA5_U800_JJA_1994.grib indat/wind/ERA5_U800_JJA_1994.nc</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <h3>3.2. Converter o vento meridional (V)</h3>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">cdo -f nc copy indat/wind/ERA5_V800_JJA_1994.grib indat/wind/ERA5_V800_JJA_1994.nc</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <p><strong>Saída esperada no terminal:</strong></p>
+    <div class="output-box">cdo    copy: Processed 382072320 values from 1 variable over 368 timesteps [35.90s 76MB].</div>
+
+    <h3>3.3. Limpeza dos arquivos originais (Opcional)</h3>
+    <p>Após confirmar que os arquivos <code class="inline">.nc</code> foram gerados corretamente, você pode remover os arquivos <code class="inline">.grib</code> para economizar espaço em disco:</p>
+    <div class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span><span class="code">rm indat/wind/*.grib</span><button class="copy-btn" onclick="copiar(this)">Copiar</button></div>
+
+    <div class="success">
+      <strong>TUDO PRONTO PARA A EXECUÇÃO:</strong> Com os arquivos <code class="inline">ERA5_U800_JJA_1994.nc</code> e <code class="inline">ERA5_V800_JJA_1994.nc</code> disponíveis em <code class="inline">indat/wind/</code>, podemos avançar para o próximo módulo: <strong>configuração e execução do rastreamento no TRACK</strong>.
+    </div>
+  </div>
+
+  <script>
+    function atualizarCampos() {
+      const userInput = document.getElementById('ubuntu-user').value.trim();
+      const pathInput = document.getElementById('data-path').value.trim();
+
+      const userTexto = userInput !== '' ? userInput : '<usuario>';
+      const pathTexto = pathInput !== '' ? pathInput : '/mnt/d/curso_track/nc_data/wind';
+
+      document.querySelectorAll('.user-val').forEach(el => {
+        el.textContent = userTexto;
+        el.classList.toggle('filled', userInput !== '');
+      });
+
+      document.querySelectorAll('.path-val').forEach(el => {
+        el.textContent = pathTexto;
+        el.classList.toggle('filled', pathInput !== '');
+      });
+    }
+
+    function copiar(btn) {
+      const texto = btn.parentElement.querySelector('.code').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
