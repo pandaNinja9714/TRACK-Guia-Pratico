@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 9 — Ferramentas Avançadas de Filtragem, Campos Adicionais e Ciclo de Vida (TRACK 1.5.4)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px 70px 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Sub-abas */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Blocos de Código com Botão Fixo */
+    .code-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 14px 18px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.86rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .terminal-log {
+      background: #090d16;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.83rem;
+      max-height: 460px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.48;
+      margin: 10px 0 18px 0;
+    }
+    .term-ans {
+      color: #4ade80;
+      font-weight: 700;
+    }
+    .term-info {
+      color: #38bdf8;
+    }
+    .term-warn {
+      color: #fbbf24;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .var-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #4ade80;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    /* Gerador Interativo */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #4ade80;
+      max-height: 440px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      line-height: 1.45;
+    }
+
+    /* Grade Dupla de Gráficos (Ciclo de Vida) */
+    .dual-figure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 22px 0;
+    }
+    @media (max-width: 780px) {
+      .dual-figure-grid { grid-template-columns: 1fr; }
+    }
+    .figure-slot {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+    }
+    .figure-slot img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      padding: 24px 12px;
+      font-size: 0.88rem;
+    }
+    .figure-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Botão Flutuante Voltar à Home */
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">← Voltar à Home</a>
+
+  <div class="container">
+    <h1>MÓDULO 9 — FERRAMENTAS AVANÇADAS DE ANÁLISE</h1>
+    <p class="subtitle">Re-filtragem de Trilhas (<code class="inline">filter.in</code>), Campos Adicionais / Circulação Fechada (<code class="inline">add_field</code>) e Ciclo de Vida (<code class="inline">lifecycle</code>)</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Re-filtragem Rápida (filter.in)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Campos Adicionais &amp; Circulação Fechada</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Composição do Ciclo de Vida (lifecycle)</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: RE-FILTRAGEM RÁPIDA DE TRILHAS (FILTER.IN)                     -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>Após gerar os arquivos de trajetórias (<code class="inline">ff_trs</code> ou <code class="inline">tr_trs</code>), você pode aplicar novos cortes de <strong>intensidade</strong>, <strong>duração (tempo de vida)</strong> ou <strong>distância percorrida</strong> sem precisar alterar o <code class="inline">RSPLICE.in</code> nem reprocessar todo o rastreamento desde o início.</p>
+
+      <h2>1.1. Comando de Execução</h2>
+      <p>A partir da pasta raiz <code class="inline">~/TRACK-1.5.4</code>, execute o binário <code class="inline">track.linux</code> redirecionando o arquivo <code class="inline">filter.in</code>:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>bin/track.linux &lt; filter.in</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>1.2. Parâmetros do <code class="inline">filter.in</code></h2>
+      <table>
+        <thead>
+          <tr><th>Parâmetro</th><th>Descrição &amp; Critério Físico</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="var-badge">gridT42.utf</span></td>
+            <td>Arquivo de grade dummy necessário para inicializar a geometria T42 (<code class="inline">128 × 64</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="var-badge">track_file</span></td>
+            <td>Caminho do arquivo original de trajetórias que será filtrado (ex: <code class="inline">resultados/ff_trs/ff_trs_neg_JJA2002</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="var-badge">min_lifetime</span></td>
+            <td>Duração mínima da trajetória em timesteps (ou formato <code class="inline">YYYYMMDD</code>). Para dados a cada 6h, <code class="inline">min_lifetime = 8</code> retém sistemas com duração maior ou igual a <strong>48 horas</strong>.</td>
+          </tr>
+          <tr>
+            <td><span class="var-badge">max_lifetime</span></td>
+            <td>Duração máxima permitida. Use um valor alto (ex: <code class="inline">100000</code>) para não impor limite superior.</td>
+          </tr>
+          <tr>
+            <td><span class="var-badge">min_value</span></td>
+            <td>Intensidade mínima exigida durante o ciclo de vida (ex: vorticidade relativa). Valores maiores descartam sistemas mais fracos.</td>
+          </tr>
+          <tr>
+            <td><span class="var-badge">max_value</span></td>
+            <td>Intensidade máxima permitida. Use um valor alto (ex: <code class="inline">100000</code>) para não excluir os sistemas mais intensos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Filtragem por distância percorrida:</strong> O mesmo fluxo permite filtrar sistemas pela distância geodésica percorrida em graus (<code class="inline">1° ≈ 111 km</code>).
+      </div>
+
+      <h2>1.3. Gerador Interativo de <code class="inline">filter.in</code></h2>
+      <div class="gen-grid">
+        <div>
+          <div class="form-card">
+            <h4>Configure os Novos Limiares</h4>
+            <div class="form-row">
+              <div class="form-group full">
+                <label>Caminho do arquivo de trilhas (<code class="inline">track_file</code>):</label>
+                <input type="text" id="flt-file" value="/home/tracker/TRACK-1.5.4/resultados/ff_trs/ff_trs_neg_JJA2002" oninput="atualizarFilter()">
+              </div>
+              <div class="form-group">
+                <label>Tempo de vida mínimo (<code class="inline">min_lifetime</code>):</label>
+                <input type="number" id="flt-minlife" value="8" min="1" oninput="atualizarFilter()">
+              </div>
+              <div class="form-group">
+                <label>Tempo de vida máximo (<code class="inline">max_lifetime</code>):</label>
+                <input type="number" id="flt-maxlife" value="100000" min="1" oninput="atualizarFilter()">
+              </div>
+              <div class="form-group">
+                <label>Intensidade mínima (<code class="inline">min_value</code>):</label>
+                <input type="text" id="flt-minval" value="2.5" oninput="atualizarFilter()">
+              </div>
+              <div class="form-group">
+                <label>Intensidade máxima (<code class="inline">max_value</code>):</label>
+                <input type="text" id="flt-maxval" value="100000" oninput="atualizarFilter()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" onclick="baixarTexto('filter-preview', 'filter.in')">⬇ Baixar filter.in</button>
+            <button class="btn-download secondary" onclick="copiarTexto('filter-preview', this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;">Preview: filter.in</div>
+          <div class="preview-code" id="filter-preview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: CAMPOS ADICIONAIS & CIRCULAÇÃO FECHADA                        -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <p>O TRACK permite anexar variáveis meteorológicas extras (vento, pressão, temperatura, precipitação) diretamente ao longo das trajetórias já rastreadas. Para isso, o campo externo deve ter <strong>exatamente a mesma resolução espacial e temporal</strong> do experimento original (consulte também o <a href="https://henrirpinheiro.github.io/TRACK-Users-Guide/additional_fields/" target="_blank" rel="noopener">TRACK User's Guide — Additional Fields</a>).</p>
+
+      <div class="callout">
+        <strong>Metodologia de Circulação Fechada (Pinheiro et al., 2019):</strong><br>
+        Para distinguir vórtices com <strong>circulação ciclônica fechada</strong> (como VCANs e baixas desprendidas) de cavados abertos, amostramos as componentes <code class="inline">U</code> e <code class="inline">V</code> deslocadas radialmente (ex: raio de <code class="inline">5.0°</code>) ao redor do centro de vorticidade:<br><br>
+        • <strong>Critério 1 (1 ponto):</strong> <code class="inline">U &lt; 0</code> a <code class="inline">180°</code> meteorológico (ao Sul do centro — vento de leste no flanco sul no Hemisfério Sul).<br>
+        • <strong>Critério 2 (4 pontos cardeais):</strong> <code class="inline">U &gt; 0</code> em <code class="inline">0°</code> (Norte), <code class="inline">U &lt; 0</code> em <code class="inline">180°</code> (Sul), <code class="inline">V &gt; 0</code> em <code class="inline">270°</code> (Oeste) e <code class="inline">V &lt; 0</code> em <code class="inline">90°</code> (Leste).<br>
+        • <strong>Critério 3 (8 pontos / diagonais):</strong> pares <code class="inline">(U, V)</code> nos azimutes <code class="inline">45°</code> (<code class="inline">U&gt;0, V&lt;0</code>), <code class="inline">135°</code> (<code class="inline">U&lt;0, V&lt;0</code>), <code class="inline">225°</code> (<code class="inline">U&lt;0, V&gt;0</code>) e <code class="inline">315°</code> (<code class="inline">U&gt;0, V&gt;0</code>).<br><br>
+        <span style="font-size:0.84rem; color:#334155;"><em>Referência: Pinheiro, H. R., Hodges, K. I., &amp; Gan, M. A. (2019). Sensitivity of identifying cut-off lows in the Southern Hemisphere using multiple criteria. Climate Dynamics, 53, 6699–6713.</em></span>
+      </div>
+
+      <h2>Etapa 2.1 — Amostrar o Vento <code class="inline">U</code> a <code class="inline">180°</code> e <code class="inline">5.0°</code> de Raio (<code class="inline">add_field</code>)</h2>
+      <p>Execute o comando abaixo (recomenda-se rodar manualmente ao menos uma vez para validar as perguntas do seu arquivo NetCDF):</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>bin/track.linux -i wind/ERA5_U800_JJA_2002.nc -f add_field</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="warning">
+        <strong>Truque do Fator de Escala <code class="inline">-1.0</code>:</strong><br>
+        Como o filtro de intensidade do TRACK busca valores positivos acima de um limiar (<code class="inline">&gt; 0.1</code>), multiplicamos o vento <code class="inline">U</code> por <code class="inline">-1.0</code> durante a amostragem (<code class="inline">What scaling is required for field ID 1 → -1.0</code>) e respondemos <code class="inline">y</code> para retornar ao valor original. Assim, ventos de leste (<code class="inline">U &lt; -0.1 m/s</code>) tornam-se positivos (<code class="inline">&gt; 0.1</code>) na coluna adicional.
+      </div>
+
+      <h3>Passo a Passo Completo no Terminal — Etapa 2.1 (<code class="inline">add_field</code>)</h3>
+      <p>Abaixo está a sequência exata de perguntas e respostas (<span style="color:#16a34a; font-weight:700;">em verde</span>) exibida no terminal durante a amostragem radial do campo <code class="inline">U</code>:</p>
+
+      <div class="terminal-log"><span class="prompt">tracker@LAPTOP-GVTECC74:~/TRACK-1.5.4$</span> bin/track.linux -i wind/ERA5_U800_JJA_2002.nc -f add_field
+<span class="term-info">***INFORMATION***, data file: /home/tracker/TRACK-1.5.4/indat/wind/ERA5_U800_JJA_2002.nc exists and will be opened for data input.</span>
+
+do you want to load a country map, 'y' or 'n'
+<span class="term-ans">n</span>
+do you want to use an existing initialization, '0' for no, '1' for yes
+<span class="term-ans">0</span>
+what format is the data ('0' binary, '1' ASCII, '2' UTF, '3' PP, '4' NETCDF)
+<span class="term-ans">4</span>
+Print file summary information, 'y' or 'n'
+<span class="term-ans">n</span>
+Use netcdf id's or variable names and dimension values, input '0' or '1'
+<span class="term-ans">1</span>
+Is the data organized according to the COARDS convention, 'y' or 'n'
+<span class="term-ans">y</span>
+<span class="term-info">****INFORMATION*****, field u chosen. the current grid dimensions are 1440 * 721</span>
+
+do you want to translate the grid 'y' or 'n'?
+<span class="term-ans">n</span>
+****WARNING****, data contains the equator, do you want to retain it, 'y' or 'n'
+<span class="term-ans">y</span>
+***WARNING***, data contains a SH pole, do you want to retain it, 'y' or 'n'
+<span class="term-ans">n</span>
+***WARNING***, data contains a NH pole, do you want to retain it, 'y' or 'n'
+<span class="term-ans">n</span>
+<span class="term-info"> the NEW grid dimensions are 1440 * 719 | level 8.000000e+04 chosen.</span>
+
+The current grid is global but not periodic, do you want to make the grid periodic, 'y' or 'n'.
+<span class="term-ans">n</span>
+what distance norm is required, input 'e' for euclidean, input 'g' for geodesic norm
+<span class="term-ans">g</span>
+Is a different projection required, 'y' or 'n'
+<span class="term-ans">n</span>
+define a search area in terms of the grid numbering
+X grid numbers =
+<span class="term-ans">1</span>
+<span class="term-ans">1440</span>
+Y grid numbers =
+<span class="term-ans">1</span>
+<span class="term-ans">719</span>
+do you want to combine existing sets of track data and display them... y or n.
+<span class="term-ans">y</span>
+do you want to use any of the analysis routines (Input '1' to combine track data sets, analyse and display)
+<span class="term-ans">1</span>
+do you want to use an existing combined track data file, 'y' or 'n'
+<span class="term-ans">y</span>
+Do you want to use a track file different from the default, 'y' or 'n'.
+<span class="term-ans">y</span>
+what is the name of the combined file to be read
+<span class="term-ans">/home/tracker/TRACK-1.5.4/resultados/ff_trs/ff_trs_neg_JJA2002</span>
+What is the track file type, i.e. 's' or 'v'
+<span class="term-ans">s</span>
+<span class="term-info">****INFORMATION****, number of tracks is 529</span>
+
+input the min. and max. number of points in a track
+<span class="term-ans">1</span>
+<span class="term-ans">100000</span>
+Do you want to filter according to distance, 'y' or 'n'
+<span class="term-ans">n</span>
+Do you want to filter according to system strength, 'y' or 'n'.
+<span class="term-ans">n</span>
+Do you want to filter according to propogation direction, and/or speed, 'y' or 'n'.
+<span class="term-ans">n</span>
+Do you want to restrict the frame range, 'y' or 'n'
+<span class="term-ans">n</span>
+Do you want to use all tracks or a selected track, 'a' for all and 's' for selected.
+<span class="term-ans">a</span>
+Do you want nearest grid point positions, 'y' or 'n'
+<span class="term-ans">n</span>
+do you want the combined track data plotted, y or n
+<span class="term-ans">n</span>
+do you want to change the minimum lifetime and re-plot... 'y' or 'n'
+<span class="term-ans">n</span>
+do you want to perform any analyses, or display existing results ('1' for calculation of addtional field values)
+<span class="term-ans">1</span>
+<span class="term-info">****INFORMATION****, lowest frame Id is 1 and highest frame Id is 368</span>
+
+How many additional fields are required to be sampled at the track feature points.
+<span class="term-ans">1</span>
+Do you want to orographically mask data, 'y' or 'n'
+<span class="term-ans">n</span>
+Input '0' for basic interpolation, max/min | '1' for area averages | '2' radial values | '3' fixed locations
+<span class="term-ans">0</span>
+Sample at point offset from actual point, 'y' or 'n'
+<span class="term-ans">y</span>
+What is the angle (degrees) relative to North and the radial distance required for offset sampling?
+<span class="term-ans">180.0</span>   <span class="term-warn"># Azimute meteorológico (180° = Sul do centro)</span>
+<span class="term-ans">5.0</span>     <span class="term-warn"># Distância radial (5.0 graus do centro de vorticidade)</span>
+Do you want to remove the regional average, '1' for yes or '0' for no.
+<span class="term-ans">0</span>
+Do you want to choose start and end time frames or use the calculated values, '0' or '1'
+<span class="term-ans">1</span>
+What is the file containing field ID 1
+<span class="term-ans">/home/tracker/TRACK-1.5.4/indat/wind/ERA5_U800_JJA_2002.nc</span>
+What scaling is required for field ID 1
+<span class="term-ans">-1.0</span>    <span class="term-warn"># Inverte o sinal para que ventos de leste (U &lt; 0) fiquem positivos</span>
+Do you want values at the feature point or try and find an associated max or min ('0' for at feature point)
+<span class="term-ans">0</span>
+Are there missing values? 'y' or 'n'
+<span class="term-ans">n</span>
+Do you want to return additional fields to their unscaled values, 'y' or 'n'.
+<span class="term-ans">y</span>
+Do you want time in terms of frame Id's or actual time, '0' or '1'
+<span class="term-ans">0</span>
+If tracks are translated in longitude, convert back to actual longitude... 'y' or 'n'
+<span class="term-ans">n</span>
+What form of interpolation is required ('0' for bi-cubic spline, no missing values)
+<span class="term-ans">0</span>
+what kind of interpolation/smoothing is required ('0' to use smoopy)
+<span class="term-ans">0</span>
+What smoothing factor do you wish to use with SMOOPY (s = 0 interpolating B-spline surface)
+<span class="term-ans">0.</span>
+<span class="term-info">Frame 1 ... Frame 368
+File /home/tracker/TRACK-1.5.4/outdat/ff_trs.add_field_addfld opened for 'w'</span>
+
+do you want to use any of the analysis routines ('0' to exit)
+<span class="term-ans">0</span></div>
+
+      <p>Ao finalizar, o TRACK grava dois arquivos em <code class="inline">outdat/</code>:</p>
+      <ul>
+        <li><code class="inline">outdat/ff_trs.add_field</code> — Cópia de segurança do arquivo de trilhas original.</li>
+        <li><code class="inline">outdat/ff_trs.add_field_addfld</code> — Arquivo final contendo a coluna extra de <code class="inline">U</code> amostrada a <code class="inline">180°</code>.</li>
+      </ul>
+
+      <p>Renomeie e mova o arquivo resultante para dentro de <code class="inline">indat/</code>:</p>
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>mv outdat/ff_trs.add_field_addfld indat/ff_trs_ERA5_JJA_2002.addfld</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>Etapa 2.2 — Filtrar Trajetórias pelo Campo Adicional (<code class="inline">tr_filt_off1.in</code>)</h2>
+      <p>Agora utilizamos a grade dummy <code class="inline">gridT42.utf</code> para filtrar <code class="inline">indat/ff_trs_ERA5_JJA_2002.addfld</code>, mantendo apenas os sistemas em que o campo adicional nº <code class="inline">1</code> atinja o limiar entre <code class="inline">0.1</code> e <code class="inline">1000.0</code>:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>bin/track.linux -i gridT42.utf -f tr_filt &lt; tr_filt_off1.in</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h3>Passo a Passo Completo no Terminal — Etapa 2.2 (<code class="inline">tr_filt</code>)</h3>
+      <p>Caso queira acompanhar ou adaptar as perguntas interativas da filtragem pelo campo adicional no terminal:</p>
+
+      <div class="terminal-log"><span class="prompt">tracker@LAPTOP-GVTECC74:~/TRACK-1.5.4$</span> bin/track.linux -i gridT42.utf -f tr_filt
+<span class="term-info">***INFORMATION***, data file: /home/tracker/TRACK-1.5.4/indat/gridT42.utf exists and will be opened for data input.</span>
+
+do you want to load a country map, 'y' or 'n'
+<span class="term-ans">n</span>
+do you want to use an existing initialization, '0' for no, '1' for yes
+<span class="term-ans">0</span>
+what format is the data ('2' for UTF format)
+<span class="term-ans">2</span>
+what is the time interval in days e.g. 0.25 day == 6hr
+<span class="term-ans">0.0001</span>
+do you want to translate the grid 'y' or 'n'?
+<span class="term-ans">n</span>
+The current grid is global but not periodic, do you want to make the grid periodic, 'y' or 'n'.
+<span class="term-ans">n</span>
+what distance norm is required, input 'e' for euclidean, input 'g' for geodesic norm
+<span class="term-ans">g</span>
+Is a different projection required, 'y' or 'n'
+<span class="term-ans">n</span>
+define a search area in terms of the grid numbering
+X grid numbers =
+<span class="term-ans">1 128</span>
+Y grid numbers =
+<span class="term-ans">1 64</span>
+do you want to combine existing sets of track data and display them... y or n.
+<span class="term-ans">y</span>
+do you want to use any of the analysis routines ('1' to combine track data sets, analyse and display)
+<span class="term-ans">1</span>
+do you want to use an existing combined track data file, 'y' or 'n'
+<span class="term-ans">y</span>
+Do you want to use a track file different from the default, 'y' or 'n'.
+<span class="term-ans">y</span>
+what is the name of the combined file to be read
+<span class="term-ans">indat/ff_trs_ERA5_JJA_2002.addfld</span>
+What is the track file type, i.e. 's' or 'v'
+<span class="term-ans">s</span>
+<span class="term-info">****INFORMATION****, there are 1 additional fields associated with this track data.
+****INFORMATION****, number of tracks is 529</span>
+
+input the min. and max. number of points in a track
+<span class="term-ans">1 10000</span>
+Do you want to filter according to distance, 'y' or 'n'
+<span class="term-ans">n</span>
+Do you want to filter according to system strength, 'y' or 'n'.
+<span class="term-ans">y</span>
+There are 1 additional fields available, specify which one to use for intensity or input '0' for default.
+<span class="term-ans">1</span>       <span class="term-warn"># Seleciona o campo adicional 1 (vento U amostrado a 180°)</span>
+Do you want to use tendency or growth rate as the intensity value to filter on ('0' for no)
+<span class="term-ans">0</span>
+What is the sampling rate in time steps for computing growth rates?
+<span class="term-ans">1</span>
+Do you want: attain value in range ('0'), minimum in range ('1'), maximum in range ('2')
+<span class="term-ans">2</span>       <span class="term-warn"># Exige que o sistema atinja pelo menos o limiar em algum momento do ciclo</span>
+What are the lower and upper strength thresholds?
+<span class="term-ans">0.1</span>
+<span class="term-ans">1000.0</span>
+Check for missing location or missing value, 'y' or 'n'
+<span class="term-ans">y</span>
+Do you want to constrain lifecycle either side of the extremum, 'y' or 'n'
+<span class="term-ans">n</span>
+<span class="term-info">***INFORMATION***, current number of tracks is 481</span>
+
+Do you want to filter according to propogation direction, and/or speed, 'y' or 'n'.
+<span class="term-ans">n</span>
+Do you want to restrict the frame range, 'y' or 'n'
+<span class="term-ans">n</span>
+Do you want to use all tracks or a selected track, 'a' for all and 's' for selected.
+<span class="term-ans">a</span>
+<span class="term-info">File /home/tracker/TRACK-1.5.4/outdat/ff_trs.tr_filt opened for 'w'</span>
+
+Do you want nearest grid point positions, 'y' or 'n'
+<span class="term-ans">n</span>
+do you want the combined track data plotted, y or n
+<span class="term-ans">n</span>
+do you want to change the minimum lifetime and re-plot... 'y' or 'n'
+<span class="term-ans">n</span>
+do you want to perform any analyses, or display existing results ('0' to exit)
+<span class="term-ans">0</span></div>
+
+      <p>O resultado é salvo em <code class="inline">outdat/ff_trs.tr_filt</code> (no exemplo JJA 2002, reduziu de <strong>529</strong> para <strong>481</strong> trajetórias com circulação fechada). Repita o processo em lote para todos os anos, una com <code class="inline">combine</code> e gere as estatísticas com <code class="inline">bb_stats.job</code>!</p>
+
+      <h2>2.3. Templates Prontos (<code class="inline">add_field.in</code> e <code class="inline">tr_filt_off1.in</code>)</h2>
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="selecionarTplAba2('add_field.in', this)">add_field.in (53 linhas)</button>
+        <button class="sub-tab-btn" onclick="selecionarTplAba2('tr_filt_off1.in', this)">tr_filt_off1.in (37 linhas)</button>
+      </div>
+
+      <div class="code-wrapper"><pre class="cmd-box" id="tpl-aba2-box"></pre><button class="copy-btn" onclick="copiarTexto('tpl-aba2-box', this)">Copiar</button></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: COMPOSIÇÃO DO CICLO DE VIDA (LIFECYCLE)                        -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>O utilitário <code class="inline">utils/bin/lifecycle</code> calcula a <strong>evolução média composta do ciclo de vida</strong> dos sistemas rastreados, alinhando todas as trajetórias em torno do instante de <strong>intensidade máxima (ou mínima)</strong> (<code class="inline">timestep = 0</code>).</p>
+
+      <div class="callout">
+        <strong>Como funciona a composição (TRACK User's Guide):</strong>
+        <ul style="margin: 6px 0 0 0;">
+          <li>Campos extras (pressão ao nível médio do mar, temperatura, precipitação, vento) podem ser previamente anexados às trilhas e interpolados em uma grade radial centrada no sistema (raio típico de <code class="inline">15°</code> a <code class="inline">20°</code>).</li>
+          <li>Para cada trajetória, o algoritmo extrai os valores nos passos de tempo anteriores e posteriores ao pico de intensidade e calcula a média sobre todo o conjunto selecionado.</li>
+          <li><strong>Atenção à variabilidade de duração:</strong> Janelas temporais muito amplas ao redor do pico podem introduzir ruído nas extremidades devido a sistemas com tempos de vida diferentes — restrinja a análise a trajetórias com tempo de vida mínimo definido.</li>
+        </ul>
+      </div>
+
+      <h2>3.1. Executando o <code class="inline">utils/bin/lifecycle</code></h2>
+      <p>Utilize o arquivo combinado com os 10 anos de trajetórias (<code class="inline">resultados/tr_trs_combined</code>):</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>utils/bin/lifecycle</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p><strong>Interação no terminal (respostas para média de intensidade máxima):</strong></p>
+      <div class="output-box">What is the track file to read?
+<strong>resultados/tr_trs_combined</strong>
+***INFORMATION***, there are no additional fields associated with this track data.
+****INFORMATION****, number of tracks is 5017
+
+Do you want an individual track or the average over all tracks, '0' for single or '1' for average.
+<strong>1</strong>
+
+Center tracks wrt '0' max. intensity
+                  '1' min. intensity
+<strong>0</strong>
+
+sum=507.288727 sum10=86.351646 sum20=155.719025</div>
+
+      <h2>3.2. Leitura e Plotagem do Arquivo <code class="inline">history.dat</code></h2>
+      <p>O programa grava os resultados no arquivo <code class="inline">history.dat</code> na pasta raiz <code class="inline">~/TRACK-1.5.4</code>, contendo o passo relativo ao pico de intensidade (ex: <code class="inline">-12, -11, ..., 0, ..., +12</code>), a média da grandeza selecionada e o desvio padrão/contagem de casos em cada passo.</p>
+      <p>Abra o arquivo <code class="inline">history.dat</code> (ou importe-o no Excel, LibreOffice Calc ou Python) para plotar a curva composta de intensificação e decaimento dos sistemas:</p>
+
+      <div class="dual-figure-grid">
+        <!-- Gráfico 1 -->
+        <div class="figure-slot">
+          <img src="../Arquivos%20Uteis/lifecycle_intensidade.png" alt="Composição do Ciclo de Vida — Intensidade" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="figure-placeholder" style="display:none;">
+            <strong>Gráfico 1 — Evolução da Intensidade Média</strong>
+            <span style="margin-top:6px;">Salve sua imagem como <code class="inline">lifecycle_intensidade.png</code> dentro de <code class="inline">./Arquivos Uteis/</code> para exibi-la aqui.</span>
+          </div>
+          <div class="figure-caption"><strong>Figura 1a:</strong> Evolução composta da vorticidade relativa centrada no pico de intensidade (<code class="inline">t = 0</code>) a partir de <code class="inline">history.dat</code>.</div>
+        </div>
+
+        <!-- Gráfico 2 -->
+        <div class="figure-slot">
+          <img src="../Arquivos%20Uteis/lifecycle_amostra.png" alt="Composição do Ciclo de Vida — Número de Sistemas / Dispersão" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="figure-placeholder" style="display:none;">
+            <strong>Gráfico 2 — Contagem de Casos / Desvio Padrão</strong>
+            <span style="margin-top:6px;">Salve sua imagem como <code class="inline">lifecycle_amostra.png</code> dentro de <code class="inline">./Arquivos Uteis/</code> para exibi-la aqui.</span>
+          </div>
+          <div class="figure-caption"><strong>Figura 1b:</strong> Distribuição do número de trajetórias ativas / variabilidade ao longo dos passos relativos ao pico.</div>
+        </div>
+      </div>
+
+      <div class="success">
+        <strong>FIM DO CURSO!</strong> Todos os 9 módulos do Guia Prático do <strong>TRACK 1.5.4</strong> foram concluídos — desde a instalação e pré-processamento até as rotinas avançadas de diagnóstico Lagrangiano.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TPL_ADD_FIELD = [
+      'n', '0', '4', 'n', '1', 'y', 'n', 'y', 'n', 'n',
+      'n', 'g', 'n', '1', '1440', '1', '719',
+      'y', '1', 'y', 'y',
+      '/home/tracker/TRACK-1.5.4/resultados/ff_trs/ff_trs_neg_JJA2002',
+      's', '1', '100000', 'n', 'n', 'n', 'n', 'a',
+      'n', 'n', 'n',
+      '1', '1', 'n', '0', 'y', '180.0', '5.0', '0', '1',
+      '/home/tracker/TRACK-1.5.4/indat/wind/ERA5_U800_JJA_2002.nc',
+      '-1.0', '0', 'n', 'y', '0', 'n', '0', '0', '0.', '0'
+    ].join('');
+
+    const TPL_TR_FILT = [
+      'n', '0', '2', '0.0001', 'n', 'n', 'g', 'n',
+      '1', '128', '1', '64',
+      'y', '1', 'y', 'y',
+      'indat/ff_trs_ERA5_JJA_2002.addfld',
+      's', '1', '10000',
+      'n', 'y', '1', '0', '1', '2', '0.1', '1000.0',
+      'y', 'n', 'n', 'n', 'a', 'n', 'n', 'n', '0'
+    ].join('');
+
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function atualizarFilter() {
+      const file = document.getElementById('flt-file').value.trim();
+      const minLife = document.getElementById('flt-minlife').value;
+      const maxLife = document.getElementById('flt-maxlife').value;
+      const minVal = document.getElementById('flt-minval').value.trim();
+      const maxVal = document.getElementById('flt-maxval').value.trim();
+
+      const linhas = [
+        'indat/gridT42.utf', 'n', '0', '2', '0.0001',
+        'n', 'n', 'g', 'n',
+        '1', '128', '1', '64',
+        'y', '1', 'y', 'y',
+        file, 's',
+        minLife, maxLife,
+        'n', 'y', '0', '0', '2',
+        minVal, maxVal,
+        'y', 'n', 'n', 'n', 'a', 'n', 'n', 'n', '0'
+      ];
+      document.getElementById('filter-preview').textContent = linhas.join('');
+    }
+
+    function selecionarTplAba2(nome, btn) {
+      btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tpl-aba2-box').textContent =
+        nome === 'add_field.in' ? TPL_ADD_FIELD : TPL_TR_FILT;
+    }
+
+    function baixarTexto(elementId, filename) {
+      const conteudo = document.getElementById(elementId).textContent + '';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarTexto(elementId, btn) {
+      const texto = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    }
+
+    function copiarBloco(btn) {
+      const clone = btn.parentElement.querySelector('.cmd-box').cloneNode(true);
+      clone.querySelectorAll('.prompt').forEach(p => p.remove());
+      const texto = clone.innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    atualizarFilter();
+    document.getElementById('tpl-aba2-box').textContent = TPL_ADD_FIELD;
+  </script>
+</body>
+</html>

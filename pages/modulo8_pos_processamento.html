@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 8 — Pós-processamento, Estatísticas (bb_stats.job) e Visualização</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px 70px 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Barra de Usuário Dinâmico */
+    .user-config {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-config label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.92rem;
+    }
+    .user-config input {
+      padding: 7px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      width: 200px;
+      outline: none;
+    }
+    .user-config input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .dynamic-val {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .dynamic-val.filled {
+      color: #4ade80;
+    }
+
+    /* Blocos de Código com Botão Fixo */
+    .code-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .output-box {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 14px 18px;
+      border-radius: 6px;
+      border-left: 4px solid #38bdf8;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.86rem;
+      margin: 10px 0 16px 0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .var-badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #4ade80;
+      font-family: "Fira Code", Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    /* Gerador Interativo combine.in */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #4ade80;
+      max-height: 440px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      line-height: 1.45;
+    }
+
+    /* Card da Figura de Resultado */
+    .figure-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .figure-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .figure-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Botão Flutuante Voltar à Home */
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">← Voltar à Home</a>
+
+  <div class="container">
+    <h1>MÓDULO 8 — PÓS-PROCESSAMENTO E ESTATÍSTICAS</h1>
+    <p class="subtitle">Combinação de Trilhas (<code class="inline">combine</code>), Estatísticas Espaciais (<code class="inline">bb_stats.job</code>) e Visualização no GrADS</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Combinando Trilhas (combine)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Estatísticas Espaciais (bb_stats.job)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Visualização no GrADS</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: COMBINANDO TRILHAS (COMBINE)                                   -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <div class="user-config">
+        <label for="ubuntu-user">Seu usuário no Ubuntu:</label>
+        <input type="text" id="ubuntu-user" placeholder="ex: tracker" oninput="atualizarUsuario(this.value)" autocomplete="off" spellcheck="false">
+        <span style="font-size:0.85rem; color:#475569;">Preencha para atualizar automaticamente os caminhos nos comandos e no gerador abaixo.</span>
+      </div>
+
+      <p>Com os arquivos individuais (<code class="inline">ff_trs_neg_SEAYYYY</code>) gerados para cada ano/estação no Módulo 7, utilizamos o utilitário nativo <code class="inline">utils/bin/combine</code> para mesclar toda a série temporal em um único arquivo climatológico.</p>
+
+      <h2>1.1. Estrutura do Arquivo <code class="inline">combine.in</code></h2>
+      <p>O utilitário <code class="inline">combine</code> lê um arquivo de texto (<code class="inline">combine.in</code>) estruturado da seguinte forma:</p>
+      <ul>
+        <li><strong>1ª linha:</strong> quantidade total de arquivos a serem agrupados (ex: <code class="inline">10</code> para 10 temporadas JJA).</li>
+        <li><strong>2ª linha:</strong> escala temporal dos dados — <code class="inline">1</code> para <strong>Sazonal</strong> (DJF, MAM, JJA, SON), <code class="inline">2</code> para <strong>Mensal</strong> ou <code class="inline">3</code> para <strong>Diário</strong>.</li>
+        <li><strong>Linhas seguintes:</strong> caminho completo de cada arquivo <code class="inline">ff_trs</code> em ordem cronológica.</li>
+      </ul>
+
+      <div class="gen-grid">
+        <div>
+          <div class="form-card">
+            <h4>Gerador Rápido de <code class="inline">combine.in</code></h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Ano Inicial:</label>
+                <input type="number" id="cb-yini" value="2002" oninput="atualizarCombine()">
+              </div>
+              <div class="form-group">
+                <label>Ano Final:</label>
+                <input type="number" id="cb-yfim" value="2011" oninput="atualizarCombine()">
+              </div>
+              <div class="form-group">
+                <label>Estação / Mês:</label>
+                <input type="text" id="cb-seas" value="JJA" oninput="atualizarCombine()">
+              </div>
+              <div class="form-group">
+                <label>Hemisfério (sufixo):</label>
+                <select id="cb-hemi" onchange="atualizarCombine()">
+                  <option value="neg" selected>neg (Hemisfério Sul)</option>
+                  <option value="pos">pos (Hemisfério Norte)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Escala Temporal (Linha 2):</label>
+                <select id="cb-scale" onchange="atualizarCombine()">
+                  <option value="1" selected>1 — Seasonal (DJF, MAM, JJA, SON)</option>
+                  <option value="2">2 — Monthly (Mensal)</option>
+                  <option value="3">3 — Daily (Diário)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" onclick="baixarCombine()">⬇ Baixar combine.in</button>
+            <button class="btn-download secondary" onclick="copiarCombine(this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;">Preview: combine.in</div>
+          <div class="preview-code" id="combine-preview"></div>
+        </div>
+      </div>
+
+      <h2>1.2. Executando o <code class="inline">combine</code></h2>
+      <p>Na pasta raiz <code class="inline">~/TRACK-1.5.4</code>, execute o utilitário redirecionando o <code class="inline">combine.in</code>:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>utils/bin/combine &lt; combine.in</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p><strong>Saída esperada no terminal:</strong></p>
+      <div class="output-box">How many files do you want to combine?
+What time scaling is required?
+ '1'    for seasonal.
+ '2'    for monthly.
+ '3'    for daily.
+
+What is the next tr_trs file?
+/home/tracker/TRACK-1.5.4/resultados/ff_trs/ff_trs_neg_JJA2002
+***INFORMATION***, there are no additional fields associated with this track data.
+****INFORMATION****, number of tracks is 529
+...
+What is the next tr_trs file?
+/home/tracker/TRACK-1.5.4/resultados/ff_trs/ff_trs_neg_JJA2011
+****INFORMATION****, number of tracks is 493</div>
+
+      <h2>1.3. Verificação e Organização do Arquivo Combinado</h2>
+      <p>Ao concluir, o utilitário gera o arquivo <code class="inline">combine_ff_trs</code> na pasta raiz do TRACK. Veja o cabeçalho gerado, onde <code class="inline">PER_INFO 1 10.00000</code> registra o total de 10 anos combinados e <code class="inline">TRACK_NUM 5017</code> indica o total acumulado de trajetórias:</p>
+
+      <div class="output-box">0
+PER_INFO 1     10.00000
+0 0
+TRACK_NUM      5017 ADD_FLD    0   0 &amp;
+TRACK_ID  1
+POINT_NUM  19
+28 287.820374 -63.771729 3.843870e+00 
+29 289.270782 -62.282349 3.866220e+00 
+30 291.158081 -60.657528 3.643831e+00</div>
+
+      <p>Mova o arquivo combinado para dentro de <code class="inline">resultados/</code> renomeando-o com o prefixo <code class="inline">tr_trs_</code> esperado pelo script estatístico:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>mv combine_ff_trs /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/resultados/tr_trs_combined</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: ESTATÍSTICAS ESPACIAIS (BB_STATS.JOB)                          -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <p>Para calcular as densidades espaciais não-paramétricas (gênese, lise, densidade de trajetórias) e atributos médios (intensidade, velocidade, tempo de vida), utilizamos o pipeline estatístico nativo do TRACK composto por <code class="inline">all_pr_in</code>, <code class="inline">STATS.latlng.in</code> e <code class="inline">bb_stats.job</code>.</p>
+
+      <h2>2.1. Arquivos Pré-requisito</h2>
+      <ul>
+        <li><strong>Em <code class="inline">indat/</code>:</strong> Certifique-se de que o arquivo de grade de referência <code class="inline">gridT42.utf</code> e o arquivo de configuração estatística <code class="inline">STATS.latlng.in</code> (disponíveis na pasta <code class="inline">Arquivos Uteis/</code>) estejam copiados dentro de <code class="inline">~/TRACK-1.5.4/indat/</code>.</li>
+        <li><strong>Na pasta de análise (<code class="inline">resultados/</code>):</strong> Crie o script auxiliar <code class="inline">all_pr_in</code> que invoca o <code class="inline">run_stats</code>.</li>
+      </ul>
+
+      <h2>2.2. Criar o Script <code class="inline">all_pr_in</code></h2>
+      <p>Execute o comando abaixo para criar o <code class="inline">all_pr_in</code> dentro de <code class="inline">resultados/</code> e conceder permissão de execução:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>cat &lt;&lt; 'EOF' &gt; /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/resultados/all_pr_in
+#!/bin/csh
+set FIELD = $1
+set DIR=$2
+set BASE=$3
+set VAR=tr_trs_$FIELD
+set STUB=$FIELD
+if( ! -e ${DIR}/STATOUT_$STUB) then
+   run_stats -c=$DIR -d=STATS.latlng.in -e=track.linux -f=era -i=tr_trs_$STUB -o=${BASE}
+endif
+EOF
+chmod +x /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4/resultados/all_pr_in</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>2.3. Executar <code class="inline">bb_stats.job</code> e Converter com CDO</h2>
+      <p>Dispare o cálculo estatístico passando o sufixo do arquivo (<code class="inline">combined</code>), o nome da subpasta (<code class="inline">resultados</code>) e o diretório base do TRACK:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>bb_stats.job combined resultados /home/<span class="dynamic-val user-val">&lt;usuario&gt;</span>/TRACK-1.5.4</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Ao concluir, será gerado dentro de <code class="inline">resultados/</code> o arquivo NetCDF <code class="inline">stat_trs_scl_combined_1.nc</code>. Crie uma cópia padronizada com o CDO para abertura imediata no GrADS ou Python:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4$ </span>cd resultados
+<span class="prompt">~/TRACK-1.5.4/resultados$ </span>cdo -f nc copy stat_trs_scl_combined_1.nc ERA5_stats_JJA2002-2011.nc</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>2.4. Dicionário das 19 Variáveis Estatísticas Geradas</h2>
+      <table>
+        <thead>
+          <tr><th>Variável</th><th>Nome Original</th><th>Significado Físico / Diagnóstico</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="var-badge">mstr</span></td><td>Mean Intensity</td><td>Intensidade média dos sistemas na célula de grade.</td></tr>
+          <tr><td><span class="var-badge">stdstr</span></td><td>Std of Intensity</td><td>Desvio padrão da intensidade.</td></tr>
+          <tr><td><span class="var-badge">msp</span></td><td>Mean Speed</td><td>Velocidade média de deslocamento (propagação) dos sistemas.</td></tr>
+          <tr><td><span class="var-badge">stdsp</span></td><td>Std of Speed</td><td>Desvio padrão da velocidade de propagação.</td></tr>
+          <tr><td><span class="var-badge">fden</span></td><td>Feature Density</td><td>Densidade de pontos de feição (todos os timesteps somados).</td></tr>
+          <tr><td><span class="var-badge">gden</span></td><td>Genesis Density</td><td><strong>Densidade de ciclogênese</strong> (regiões preferenciais de formação/início das trilhas).</td></tr>
+          <tr><td><span class="var-badge">lden</span></td><td>Lysis Density</td><td><strong>Densidade de ciclólise</strong> (regiões preferenciais de dissipação/término das trilhas).</td></tr>
+          <tr><td><span class="var-badge">tden</span></td><td>Track Density</td><td><strong>Densidade de trajetórias</strong> (frequência de passagem de sistemas por área).</td></tr>
+          <tr><td><span class="var-badge">xvel</span></td><td>X-component of Mean Velocity</td><td>Componente zonal (U) do vetor velocidade média de propagação.</td></tr>
+          <tr><td><span class="var-badge">yvel</span></td><td>Y-component of Mean Velocity</td><td>Componente meridional (V) do vetor velocidade média de propagação.</td></tr>
+          <tr><td><span class="var-badge">mlif</span></td><td>Mean Lifetime</td><td>Tempo médio de vida (duração) dos sistemas que passam pela região.</td></tr>
+          <tr><td><span class="var-badge">mgdr</span></td><td>Mean Growth/Decay Rate</td><td>Taxa média de intensificação ou decaimento.</td></tr>
+          <tr><td><span class="var-badge">miso</span></td><td>Mean Anisotropy</td><td>Anisotropia média dos objetos detectados.</td></tr>
+          <tr><td><span class="var-badge">xor / yor</span></td><td>Orientation Vector (X / Y)</td><td>Componentes do vetor médio de orientação espacial dos sistemas.</td></tr>
+          <tr><td><span class="var-badge">mten</span></td><td>Mean Tendency</td><td>Tendência média temporal do campo rastreado.</td></tr>
+          <tr><td><span class="var-badge">marea</span></td><td>Mean Area</td><td>Área média dos objetos segmentados.</td></tr>
+          <tr><td><span class="var-badge">spare1 / spare2</span></td><td>Spare Fields</td><td>Campos auxiliares reservados do TRACK.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: VISUALIZAÇÃO NO GRADS                                          -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Com o arquivo <code class="inline">ERA5_stats_JJA2002-2011.nc</code> pronto, podemos inspecionar os campos espaciais diretamente no <strong>GrADS</strong> utilizando o comando <code class="inline">sdfopen</code> (para arquivos NetCDF auto-descritivos).</p>
+
+      <h2>3.1. Sequência Limpa de Comandos no GrADS</h2>
+      <p>Inicie o GrADS no diretório <code class="inline">resultados/</code>:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box"><span class="prompt">~/TRACK-1.5.4/resultados$ </span>grads</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <p>Dentro do prompt interativo (<code class="inline">ga-&gt;</code>), execute os comandos abaixo para abrir o arquivo, definir o domínio da América do Sul / Atlântico Sul (<code class="inline">60°S</code> a <code class="inline">20°S</code>, <code class="inline">120°W</code> a <code class="inline">0°</code>) e plotar a <strong>densidade de ciclogênese (<code class="inline">gden</code>)</strong>:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box">sdfopen ERA5_stats_JJA2002-2011.nc
+q file
+set background 1
+c
+set lat -60 -20
+set lon -120 0
+set gxout shaded
+set clevs 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+d gden
+cbarn
+printim gden.jpg white</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="callout">
+        <strong>Dicas rápidas para evitar erros comuns no GrADS:</strong>
+        <ul style="margin: 6px 0 0 0;">
+          <li><strong><code class="inline">sdfopen</code> vs. <code class="inline">open</code>:</strong> Arquivos NetCDF (<code class="inline">.nc</code>) devem sempre ser abertos com <code class="inline">sdfopen</code> (o comando <code class="inline">open</code> espera um descritor <code class="inline">.ctl</code>).</li>
+          <li><strong>Ordem das latitudes (<code class="inline">set lat min max</code>):</strong> No Hemisfério Sul, informe sempre da latitude mais negativa para a menos negativa (<code class="inline">set lat -60 -20</code>). Inverter a ordem (<code class="inline">-20 -60</code>) gera erro de dimensão.</li>
+          <li><strong>Barra de cores (<code class="inline">cbarn</code>):</strong> Só deve ser chamada <strong>após</strong> um comando de plotagem sombreada (<code class="inline">set gxout shaded</code> + <code class="inline">d gden</code>).</li>
+          <li><strong>Exportar imagem e sair:</strong> Use <code class="inline">printim gden.jpg white</code> para salvar a figura com fundo branco e <code class="inline">quit</code> para encerrar o GrADS.</li>
+        </ul>
+      </div>
+
+      <h2>3.2. Resultado Visual Obtido (<code class="inline">gden.jpg</code>)</h2>
+      <div class="figure-card">
+        <img src="../gden.jpg" alt="Densidade de Ciclogênese (gden) — ERA5 JJA 2002–2011" onerror="this.onerror=null; this.src='gden.jpg';">
+        <div class="figure-caption">
+          <strong>Figura 1:</strong> Densidade de ciclogênese (<code class="inline">gden</code>) em 800 hPa para o trimestre JJA (2002–2011) gerada a partir do arquivo combinado <code class="inline">ERA5_stats_JJA2002-2011.nc</code> no GrADS (<code class="inline">gden.jpg</code>).
+        </div>
+      </div>
+
+      <div class="success">
+        <strong>CURSO (QUASE) CONCLUÍDO!</strong> Você percorreu todo o fluxo completo do <strong>TRACK 1.5.4</strong> — desde a compilação no Linux/WSL e preparo dos dados ERA5 até a derivação de vorticidade, filtragem espectral T42, rastreamento automatizado em lote e geração de climatologias espaciais.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function atualizarUsuario(valor) {
+      const limpo = valor.trim();
+      const texto = limpo !== '' ? limpo : '<usuario>';
+      document.querySelectorAll('.user-val').forEach(el => {
+        el.textContent = texto;
+        el.classList.toggle('filled', limpo !== '');
+      });
+      atualizarCombine();
+    }
+
+    function atualizarCombine() {
+      const user = document.getElementById('ubuntu-user').value.trim() || 'tracker';
+      const yIni = parseInt(document.getElementById('cb-yini').value, 10) || 2002;
+      const yFim = parseInt(document.getElementById('cb-yfim').value, 10) || 2011;
+      const seas = document.getElementById('cb-seas').value.trim() || 'JJA';
+      const hemi = document.getElementById('cb-hemi').value;
+      const scale = document.getElementById('cb-scale').value;
+
+      const linhas = [];
+      for (let y = yIni; y <= yFim; y++) {
+        linhas.push(`/home/${user}/TRACK-1.5.4/resultados/ff_trs/ff_trs_${hemi}_${seas}${y}`);
+      }
+
+      const conteudo = [linhas.length, scale, ...linhas].join('\n');
+      document.getElementById('combine-preview').textContent = conteudo;
+    }
+
+    function baixarCombine() {
+      const conteudo = document.getElementById('combine-preview').textContent + '\n';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'combine.in';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarCombine(btn) {
+      const texto = document.getElementById('combine-preview').textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+
+    function copiarBloco(btn) {
+      const clone = btn.parentElement.querySelector('.cmd-box').cloneNode(true);
+      clone.querySelectorAll('.prompt').forEach(p => p.remove());
+      const texto = clone.innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    atualizarCombine();
+  </script>
+</body>
+</html>

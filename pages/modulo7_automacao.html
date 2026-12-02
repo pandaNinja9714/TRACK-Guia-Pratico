@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 7 — Automação em Lote (.csh) no TRACK 1.5.4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --prompt: #38bdf8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      max-width: 1080px;
+      margin: 36px auto;
+      padding: 0 20px 70px 20px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      background: var(--surface);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 { color: #0f172a; font-size: 1.75rem; margin-bottom: 4px; }
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    h2 {
+      color: #0f172a;
+      font-size: 1.3rem;
+      margin-top: 32px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      color: #1e3a8a;
+      font-size: 1.05rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+    .warning {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    code.inline {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9em;
+    }
+    /* Navegação Principal */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 20px 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .main-tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .main-tab-btn:hover { background: #e2e8f0; }
+    .main-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    /* Sub-abas */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Barra de Configuração Dinâmica */
+    .user-config {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .user-config label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.9rem;
+    }
+    .user-config input {
+      padding: 7px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      width: 170px;
+      outline: none;
+    }
+    .user-config input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    /* Blocos de Código com Botão Fixo */
+    .code-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 95px 14px 16px;
+      border-radius: 6px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+    .prompt { color: var(--prompt); user-select: none; }
+    button.copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.copy-btn:hover { background: #475569; }
+    button.copy-btn.copied { background: #16a34a; border-color: #16a34a; }
+
+    /* Tabelas */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    /* Gerador Interativo */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .gen-grid { grid-template-columns: 1fr; }
+    }
+    .form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .form-card h4 {
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      font-size: 0.98rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input, .form-group select {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .preview-sticky {
+      position: sticky;
+      top: 20px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-download {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-download:hover { background: #15803d; }
+    .btn-download.secondary { background: #2563eb; }
+    .btn-download.secondary:hover { background: #1d4ed8; }
+    .preview-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #4ade80;
+      max-height: 460px;
+      overflow-y: auto;
+      white-space: pre;
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      line-height: 1.45;
+    }
+
+    /* Botão Flutuante Voltar à Home */
+    .btn-home-fixed {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .btn-home-fixed:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <a href="../home.html" class="btn-home-fixed" title="Voltar para a página inicial">← Voltar à Home</a>
+
+  <div class="container">
+    <h1>MÓDULO 7 — AUTOMAÇÃO EM LOTE (<code class="inline">.csh</code>)</h1>
+    <p class="subtitle">Processamento Multi-Anual e Sazonal com Scripts C-Shell e Templates Dinâmicos (<code class="inline">sed</code>)</p>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn active" onclick="abrirAbaPrincipal('aba1', this)">1. Estrutura Base &amp; Argumentos</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba2', this)">2. Os 3 Scripts Separados (.csh)</button>
+      <button class="main-tab-btn" onclick="abrirAbaPrincipal('aba3', this)">3. Gerador de Scripts &amp; Templates</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: ESTRUTURA BASE & ARGUMENTOS                                    -->
+    <!-- ===================================================================== -->
+    <div id="aba1" class="main-panel active">
+      <p>Para automatizar experimentos longos (décadas de dados) no TRACK, encapsulamos cada etapa executada manualmente nos módulos anteriores (<strong>Cálculo de Vorticidade</strong>, <strong>Filtragem Espectral</strong> e <strong>Master</strong>) dentro de laços de repetição (<code class="inline">foreach</code>) em <strong>C-Shell (<code class="inline">#!/bin/csh</code>)</strong>.</p>
+
+      <div class="callout">
+        <strong>Boas práticas de organização — Modularização em 3 scripts:</strong><br>
+        Embora seja possível reunir tudo em um único script gigante, a abordagem mais limpa, segura e fácil de depurar é dividir o fluxo em <strong>três scripts independentes</strong> e executá-los um de cada vez:
+        <ol style="margin: 8px 0 0 0;">
+          <li><code class="inline">rodar01_calcuVOR.csh</code> — Gera todos os campos binários de vorticidade (<code class="inline">.dat</code>).</li>
+          <li><code class="inline">rodar02_specfilt.csh</code> — Aplica a filtragem espectral T42 em todos os arquivos gerados no passo 1.</li>
+          <li><code class="inline">rodar03_master.csh</code> — Roda o rastreamento e emenda (<code class="inline">RSPLICE</code>) para cada experimento e organiza as saídas.</li>
+        </ol>
+      </div>
+
+      <h2>1.1. Como Funciona a Substituição Dinâmica com <code class="inline">sed</code></h2>
+      <p>Em vez de criar dezenas de arquivos <code class="inline">.in</code> diferentes para cada ano e trimestre, mantemos apenas <strong>um arquivo template</strong> com palavras-chave coringa (<code class="inline">SEA</code> para a estação e <code class="inline">YYYY</code> para o ano). A cada iteração do loop, o comando <code class="inline">sed</code> cria um arquivo temporário (<code class="inline">rrr</code>) substituindo os coringas pelos valores reais daquela rodada:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box">
+m -f rrr
+sed -e "s/SEA/${SEAS}/g;s/YYYY/${YEAR}/g" calcvor.in > rrr
+bin/track.linux -i wind/ERA5_U800_${SEAS}_${YEAR}.nc -f calcvor_${SEAS}_${YEAR} < rrr</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <div class="warning">
+        <strong>Dica de paralelismo (Multithread) com a flag <code class="inline">-f</code>:</strong><br>
+        Repare que ao passar um sufixo dinâmico como <code class="inline">-f calcvor_${SEAS}_${YEAR}</code> ou <code class="inline">-f filt${SEAS}${YEAR}</code>, o TRACK cria arquivos temporários e de saída (<code class="inline">specfil.filt${SEAS}${YEAR}_band000</code>) isolados por período. Isso evita colisão de arquivos e permite até mesmo abrir dois terminais rodando décadas diferentes simultaneamente!
+      </div>
+
+      <h2>1.2. Código Base de Controle de Anos e Estações (<code class="inline">base.csh</code>)</h2>
+      <p>O cabeçalho abaixo valida os argumentos passados na linha de comando, permitindo rodar desde um único trimestre até uma climatologia de 40 anos:</p>
+
+      <div class="code-wrapper"><pre class="cmd-box">#!/bin/csh
+set SEASONS = (DJF MAM JJA SON)
+
+# Verificação de Argumentos
+if ($#argv == 1) then
+    set YEAR_INI = $1
+    set YEAR_FIM = $1
+else if ($#argv == 2) then
+    # Verifica se o 2º argumento contém apenas números (é um ano)
+    if ("$2" =~ [0-9]*) then
+        set YEAR_INI = $1
+        set YEAR_FIM = $2
+    else
+        set YEAR_INI = $1
+        set YEAR_FIM = $1
+        set SEASONS = ($2)
+    endif
+else if ($#argv == 3) then
+    set YEAR_INI = $1
+    set YEAR_FIM = $2
+    set SEASONS = ($3)
+else
+    echo "Uso:"
+    echo "  $0 &lt;ano&gt;                         (todas as estacoes do ano)"
+    echo "  $0 &lt;ano&gt; &lt;estacao&gt;               (estacao especifica do ano)"
+    echo "  $0 &lt;ano_ini&gt; &lt;ano_fim&gt;           (todas as estacoes no periodo)"
+    echo "  $0 &lt;ano_ini&gt; &lt;ano_fim&gt; &lt;estacao&gt; (estacao especifica no periodo)"
+    exit 1
+endif
+
+foreach YEAR (`seq $YEAR_INI $YEAR_FIM`)
+    foreach SEAS ($SEASONS)
+        echo "=== Processando ${SEAS} de ${YEAR} ==="
+        # Comandos da etapa aqui dentro
+    end
+end</pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+
+      <h2>1.3. Exemplos de Chamada no Terminal</h2>
+      <p>Após dar permissão de execução com <code class="inline">chmod +x rodar01_calcuVOR.csh</code>, você pode invocar o script de 4 maneiras:</p>
+      <table>
+        <thead>
+          <tr><th>Comando no Terminal</th><th>Comportamento</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="inline">./rodar01_calcuVOR.csh 2002</code></td><td>Processa todas as 4 estações (<code class="inline">DJF MAM JJA SON</code>) apenas do ano <strong>2002</strong>.</td></tr>
+          <tr><td><code class="inline">./rodar01_calcuVOR.csh 2002 JJA</code></td><td>Processa apenas o trimestre <strong>JJA</strong> do ano <strong>2002</strong>.</td></tr>
+          <tr><td><code class="inline">./rodar01_calcuVOR.csh 1990 2020</code></td><td>Processa todas as 4 estações de todos os anos entre <strong>1990 e 2020</strong>.</td></tr>
+          <tr><td><code class="inline">./rodar01_calcuVOR.csh 1990 2020 DJF</code></td><td>Processa apenas os verões austrais (<strong>DJF</strong>) entre <strong>1990 e 2020</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: OS 3 SCRIPTS SEPARADOS (.CSH)                                  -->
+    <!-- ===================================================================== -->
+    <div id="aba2" class="main-panel">
+      <div class="user-config">
+        <label for="cfg-user">Usuário Ubuntu:</label>
+        <input type="text" id="cfg-user" value="tracker" oninput="atualizarScriptsAba2()">
+        <label for="cfg-exp">Nome do Experimento (<code class="inline">EXP</code>):</label>
+        <input type="text" id="cfg-exp" value="exp_2e5_0km_24h" style="width:210px;" oninput="atualizarScriptsAba2()">
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="abrirSubAba('scr-vor', this)">01. rodar01_calcuVOR.csh</button>
+        <button class="sub-tab-btn" onclick="abrirSubAba('scr-filt', this)">02. rodar02_specfilt.csh</button>
+        <button class="sub-tab-btn" onclick="abrirSubAba('scr-master', this)">03. rodar03_master.csh</button>
+      </div>
+
+      <!-- SCRIPT 01: CALCVOR -->
+      <div id="scr-vor" class="sub-panel active">
+        <p><strong>Pré-requisito:</strong> No arquivo <code class="inline">calcvor.in</code>, substitua a estação por <code class="inline">SEA</code> e o ano por <code class="inline">YYYY</code> nas linhas dos arquivos de entrada (<code class="inline">indat/wind/ERA5_U800_SEA_YYYY.nc</code> e <code class="inline">ERA5_V800_SEA_YYYY.nc</code>) e de saída (<code class="inline">ERA5_VOR800_SEA_YYYY.dat</code>).</p>
+
+        <div class="code-wrapper"><pre class="cmd-box" id="code-scr-vor"></pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      </div>
+
+      <!-- SCRIPT 02: SPECFILT -->
+      <div id="scr-filt" class="sub-panel">
+        <p><strong>Como funciona:</strong> Lê cada arquivo binário <code class="inline">ERA5_VOR800_${SEAS}_${YEAR}.dat</code> gerado no Passo 1, aplica a filtragem T42 usando a matriz de Cholesky já salva em <code class="inline">spectral/</code> e move o resultado para <code class="inline">indat/VOR_filt/</code> com o sufixo <code class="inline">-filt.dat</code>.</p>
+
+        <div class="code-wrapper"><pre class="cmd-box" id="code-scr-filt"></pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      </div>
+
+      <!-- SCRIPT 03: MASTER -->
+      <div id="scr-master" class="sub-panel">
+        <p><strong>Organização de Experimentos:</strong> Define uma pasta de experimento (<code class="inline">$EXP</code>) dentro de <code class="inline">rastreamento/</code> para os arquivos brutos do <code class="inline">master</code> e cria uma pasta organizada de backup (<code class="inline">$DATT</code>) separando os arquivos finais <code class="inline">ff_trs</code> e <code class="inline">tr_trs</code> dos Hemisférios Sul (<code class="inline">neg</code>) e Norte (<code class="inline">pos</code>).</p>
+
+        <div class="code-wrapper"><pre class="cmd-box" id="code-scr-master"></pre><button class="copy-btn" onclick="copiarBloco(this)">Copiar</button></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3: GERADOR INTERATIVO DE SCRIPTS E TEMPLATES                      -->
+    <!-- ===================================================================== -->
+    <div id="aba3" class="main-panel">
+      <p>Configure o nível isobárico, diretório de instalação e nome do experimento para baixar os scripts <code class="inline">.csh</code> e o template <code class="inline">calcvor.in</code> já prontos com quebra de linha UNIX (<code class="inline">LF</code>).</p>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="selecionarGerador('rodar01_calcuVOR.csh', this)">rodar01_calcuVOR.csh</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('rodar02_specfilt.csh', this)">rodar02_specfilt.csh</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('rodar03_master.csh', this)">rodar03_master.csh</button>
+        <button class="sub-tab-btn" onclick="selecionarGerador('calcvor.in', this)">Template calcvor.in</button>
+      </div>
+
+      <div class="gen-grid">
+        <div>
+          <div class="form-card">
+            <h4>Parâmetros Globais da Automação</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Usuário no Ubuntu:</label>
+                <input type="text" id="gen-user" value="tracker" oninput="atualizarPreviewGerador()">
+              </div>
+              <div class="form-group">
+                <label>Pasta do TRACK:</label>
+                <input type="text" id="gen-trackdir" value="TRACK-1.5.4" oninput="atualizarPreviewGerador()">
+              </div>
+              <div class="form-group">
+                <label>Nível Isobárico (ex: 800, 200, 850):</label>
+                <input type="text" id="gen-level" value="800" oninput="atualizarPreviewGerador()">
+              </div>
+              <div class="form-group">
+                <label>Nome do Experimento (Master):</label>
+                <input type="text" id="gen-exp" value="exp_2e5_0km_24h" oninput="atualizarPreviewGerador()">
+              </div>
+              <div class="form-group">
+                <label>Arquivo RUNDATIN (Master -s=):</label>
+                <input type="text" id="gen-rundatin" value="RUNDATIN.ERA5_VOR" oninput="atualizarPreviewGerador()">
+              </div>
+              <div class="form-group">
+                <label>Janelas Temporais (Master -n=):</label>
+                <input type="text" id="gen-nwin" value="1,32,12" oninput="atualizarPreviewGerador()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-sticky">
+          <div class="preview-actions">
+            <button class="btn-download" id="btn-baixar" onclick="baixarArquivo()">⬇ Baixar rodar01_calcuVOR.csh</button>
+            <button class="btn-download secondary" onclick="copiarPreview(this)">Copiar Conteúdo</button>
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;" id="preview-label">Preview: rodar01_calcuVOR.csh</div>
+          <div class="preview-code" id="preview-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let arquivoSelecionado = 'rodar01_calcuVOR.csh';
+
+    function abrirAbaPrincipal(id, btn) {
+      document.querySelectorAll('.main-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function abrirSubAba(id, btn) {
+      const parent = btn.closest('.main-panel');
+      parent.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+      parent.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copiarBloco(btn) {
+      const texto = btn.parentElement.querySelector('.cmd-box').innerText;
+      navigator.clipboard.writeText(texto).then(() => {
+        btn.innerText = 'Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copiar';
+          btn.classList.remove('copied');
+        }, 1800);
+      });
+    }
+
+    function montarCabecalhoBase() {
+      return `#!/bin/csh
+set SEASONS = (DJF MAM JJA SON)
+
+if ($#argv == 1) then
+    set YEAR_INI = $1
+    set YEAR_FIM = $1
+else if ($#argv == 2) then
+    if ("$2" =~ [0-9]*) then
+        set YEAR_INI = $1
+        set YEAR_FIM = $2
+    else
+        set YEAR_INI = $1
+        set YEAR_FIM = $1
+        set SEASONS = ($2)
+    endif
+else if ($#argv == 3) then
+    set YEAR_INI = $1
+    set YEAR_FIM = $2
+    set SEASONS = ($3)
+else
+    echo "Uso: $0 <ano_ini> [ano_fim] [estacao]"
+    exit 1
+endif`;
+    }
+
+    function montarScript(nome, user, trackDir, level, exp, rundatin, nwin) {
+      const baseDir = `/home/${user}/${trackDir}`;
+
+      if (nome === 'rodar01_calcuVOR.csh') {
+        return `${montarCabecalhoBase()}
+
+mkdir -p ${baseDir}/indat/VOR
+
+foreach YEAR (\`seq $YEAR_INI $YEAR_FIM\`)
+    foreach SEAS ($SEASONS)
+        echo ">>> Calculando VOR ${level} hPa: \${SEAS} \${YEAR}"
+        set FILE = ERA5_VOR${level}_\${SEAS}_\${YEAR}.dat
+        \rm -f rrr_vor
+        sed -e "s/SEA/\${SEAS}/g;s/YYYY/\${YEAR}/g" calcvor.in > rrr_vor
+        bin/track.linux -i wind/ERA5_U${level}_\${SEAS}_\${YEAR}.nc -f calcvor_\${SEAS}_\${YEAR} < rrr_vor
+        mv \${FILE} ${baseDir}/indat/VOR/\${FILE}
+        \rm -f rrr_vor
+    end
+end`;
+      }
+
+      if (nome === 'rodar02_specfilt.csh') {
+        return `${montarCabecalhoBase()}
+
+mkdir -p ${baseDir}/indat/VOR_filt
+
+foreach YEAR (\`seq $YEAR_INI $YEAR_FIM\`)
+    foreach SEAS ($SEASONS)
+        echo ">>> Filtragem Espectral T42: \${SEAS} \${YEAR}"
+        set FILE = VOR/ERA5_VOR${level}_\${SEAS}_\${YEAR}.dat
+        set FFF  = ERA5_VOR${level}_\${SEAS}_\${YEAR}-filt.dat
+
+        bin/track.linux -i \${FILE} -f filt\${SEAS}\${YEAR} < specfilt_ERA5.in
+        mv outdat/specfil.filt\${SEAS}\${YEAR}_band000 ${baseDir}/indat/VOR_filt/\${FFF}
+    end
+end`;
+      }
+
+      if (nome === 'rodar03_master.csh') {
+        return `${montarCabecalhoBase()}
+
+set EXP  = ${exp}
+set DATA = ${baseDir}/rastreamento/\${EXP}
+set DATT = ${baseDir}/resultados/\${EXP}
+
+mkdir -p \${DATA} \${DATT}/ff_trs \${DATT}/tr_trs
+
+foreach YEAR (\`seq $YEAR_INI $YEAR_FIM\`)
+    foreach SEAS ($SEASONS)
+        echo ">>> Rodando Master (\${EXP}): \${SEAS} \${YEAR}"
+        set FFF = VOR_filt/ERA5_VOR${level}_\${SEAS}_\${YEAR}-filt.dat
+
+        master -c=VOR${level}_\${SEAS}\${YEAR}_T42 -d=now -e=track.linux -i=\${FFF} -f=\${SEAS}\${YEAR} -n=${nwin} -o=\${DATA} -j=RUN_AT.in -r=RUN_AT_ -s=${rundatin}
+
+        # Extração e backup organizado dos arquivos de trajetórias
+        gunzip -f \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/ff_trs_neg.gz
+        cp \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/ff_trs_neg \${DATT}/ff_trs/ff_trs_neg_\${SEAS}\${YEAR}
+
+        gunzip -f \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/tr_trs_neg.gz
+        cp \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/tr_trs_neg \${DATT}/tr_trs/tr_trs_neg_\${SEAS}\${YEAR}
+
+        gunzip -f \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/ff_trs_pos.gz
+        cp \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/ff_trs_pos \${DATT}/ff_trs/ff_trs_pos_\${SEAS}\${YEAR}
+
+        gunzip -f \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/tr_trs_pos.gz
+        cp \${DATA}/VOR${level}_\${SEAS}\${YEAR}_T42/tr_trs_pos \${DATT}/tr_trs/tr_trs_pos_\${SEAS}\${YEAR}
+    end
+end`;
+      }
+
+      if (nome === 'calcvor.in') {
+        return [
+          'n', '0', '4', 'n', '1', 'y', 'n', 'y', 'n', 'n',
+          'n', 'g', 'n', '1', '1440', '1', '719',
+          'y', '12', '0', '2', 'n',
+          `indat/wind/ERA5_U${level}_SEA_YYYY.nc`,
+          `indat/wind/ERA5_V${level}_SEA_YYYY.nc`,
+          '1', '1', '1000',
+          '1', '1', '1000',
+          `ERA5_VOR${level}_SEA_YYYY.dat`,
+          '0', '10', '0.', '0.', '0'
+        ].join('\n');
+      }
+    }
+
+    function atualizarScriptsAba2() {
+      const user = document.getElementById('cfg-user').value.trim() || 'tracker';
+      const exp = document.getElementById('cfg-exp').value.trim() || 'exp_2e5_0km_24h';
+      document.getElementById('code-scr-vor').textContent =
+        montarScript('rodar01_calcuVOR.csh', user, 'TRACK-1.5.4', '800', exp, 'RUNDATIN.ERA5_VOR', '1,32,12');
+      document.getElementById('code-scr-filt').textContent =
+        montarScript('rodar02_specfilt.csh', user, 'TRACK-1.5.4', '800', exp, 'RUNDATIN.ERA5_VOR', '1,32,12');
+      document.getElementById('code-scr-master').textContent =
+        montarScript('rodar03_master.csh', user, 'TRACK-1.5.4', '800', exp, 'RUNDATIN.ERA5_VOR', '1,32,12');
+    }
+
+    function selecionarGerador(nome, btn) {
+      arquivoSelecionado = nome;
+      btn.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('btn-baixar').innerText = '⬇ Baixar ' + nome;
+      document.getElementById('preview-label').innerText = 'Preview: ' + nome;
+      atualizarPreviewGerador();
+    }
+
+    function atualizarPreviewGerador() {
+      const user = document.getElementById('gen-user').value.trim() || 'tracker';
+      const trackDir = document.getElementById('gen-trackdir').value.trim() || 'TRACK-1.5.4';
+      const level = document.getElementById('gen-level').value.trim() || '800';
+      const exp = document.getElementById('gen-exp').value.trim() || 'exp_2e5_0km_24h';
+      const rundatin = document.getElementById('gen-rundatin').value.trim() || 'RUNDATIN.ERA5_VOR';
+      const nwin = document.getElementById('gen-nwin').value.trim() || '1,32,12';
+
+      document.getElementById('preview-box').textContent =
+        montarScript(arquivoSelecionado, user, trackDir, level, exp, rundatin, nwin);
+    }
+
+    function baixarArquivo() {
+      const conteudo = document.getElementById('preview-box').textContent + '\n';
+      const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = arquivoSelecionado;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copiarPreview(btn) {
+      const texto = document.getElementById('preview-box').textContent;
+      navigator.clipboard.writeText(texto).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copiado!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+
+    atualizarScriptsAba2();
+    atualizarPreviewGerador();
+  </script>
+</body>
+</html>
