@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia Prático do TRACK (v1.5.4) — Curso & Documentação</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 52px 24px 48px 24px;
+      border-bottom: 4px solid #38bdf8;
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .badge-version {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      margin: 0 0 12px 0;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: #cbd5e1;
+      max-width: 780px;
+      margin: 0 0 24px 0;
+    }
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-hero.primary { background: #38bdf8; color: #0f172a; }
+    .btn-hero.primary:hover { background: #7dd3fc; }
+    .btn-hero.outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-hero.outline:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .main-container {
+      max-width: 1100px;
+      margin: 36px auto;
+      padding: 0 24px;
+    }
+    section { margin-bottom: 48px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 22px;
+    }
+    .section-header h2 { margin: 0; font-size: 1.4rem; color: #0f172a; }
+    .section-header span { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+
+    /* Grid de Módulos */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .mod-card:not(.planned):hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.1);
+      border-color: var(--accent);
+    }
+    .mod-card.planned {
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .mod-num {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #eff6ff;
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+    .mod-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-ready { background: #dcfce7; color: #166534; }
+    .status-soon { background: #fef3c7; color: #92400e; }
+    .mod-card h3 { margin: 0 0 8px 0; font-size: 1.06rem; color: #0f172a; }
+    .mod-card p { margin: 0 0 14px 0; font-size: 0.87rem; color: var(--muted); line-height: 1.5; }
+    .mod-footer {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mod-card.planned .mod-footer { color: #64748b; }
+
+    /* Arquivos Úteis & Estrutura */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card-box h3 { margin: 0 0 12px 0; font-size: 1.1rem; color: #0f172a; }
+    .file-list { list-style: none; padding: 0; margin: 0; }
+    .file-list li {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .file-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .file-info strong { display: block; font-size: 0.92rem; color: #0f172a; }
+    .file-info span { display: block; font-size: 0.82rem; color: var(--muted); }
+    .btn-file {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-file:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .tree-box {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 8px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .tree-dir { color: #38bdf8; font-weight: 700; }
+    .tree-file { color: #4ade80; }
+    .tree-comment { color: #94a3b8; }
+
+    .profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .profile-role {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .profile-card h3 { margin: 0 0 6px 0; font-size: 1.12rem; color: #0f172a; }
+    .profile-inst { font-size: 0.86rem; font-weight: 600; color: #334155; margin-bottom: 10px; }
+    .profile-card p { font-size: 0.87rem; color: var(--muted); margin: 0 0 16px 0; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .ref-list { list-style: none; padding: 0; margin: 0; }
+    .ref-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    .ref-title { font-weight: 700; color: #0f172a; font-size: 0.95rem; display: block; margin-bottom: 4px; }
+    .ref-meta { font-size: 0.84rem; color: var(--muted); display: block; }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="badge-version">• v1.5.4 •</span>
+      <h1>Guia Prático do TRACK: Curso & Documentação</h1>
+      <p>Material didático completo de instalação, pré-processamento, filtragem espectral, parametrização e execução do algoritmo <strong>TRACK</strong> (<em>University of Reading</em>) em ambiente Linux e WSL Ubuntu.</p>
+      <div class="hero-links">
+        <a href="#modulos" class="btn-hero primary">📚 Acessar os 9 Módulos</a>
+        <a href="https://gitlab.act.reading.ac.uk/track/track" target="_blank" rel="noopener" class="btn-hero outline">Repositório Oficial (GitLab Reading)</a>
+        <a href="https://henrirpinheiro.github.io/TRACK-Users-Guide/" target="_blank" rel="noopener" class="btn-hero outline">TRACK User's Guide (Henri Pinheiro)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+
+
+    <section id="pesquisadores">
+      <div class="section-header">
+        <h2>Criador do Algoritmo, Guias &amp; Pesquisadores</h2>
+        <span>Documentação &amp; Perfis Acadêmicos</span>
+      </div>
+
+      <div class="profiles-grid">
+        <div class="profile-card">
+          <div>
+            <div class="profile-role">Criador &amp; Desenvolvedor Principal do TRACK</div>
+            <h3>Dr. Kevin I. Hodges</h3>
+            <div class="profile-inst">Department of Meteorology — University of Reading (UK)</div>
+            <p>Pesquisador sênior responsável pelo desenvolvimento contínuo do algoritmo TRACK, métodos de otimização local em superfícies B-spline esféricas e diagnósticos Lagrangianos de ciclones extratropicais, tropicais e sistemas convectivos.</p>
+          </div>
+          <div class="profile-actions">
+            <a href="https://research.reading.ac.uk/meteorology/people/kevin-hodges/" target="_blank" rel="noopener" class="btn-file">Perfil — Univ. of Reading ↗</a>
+            <a href="https://gitlab.act.reading.ac.uk/track/track" target="_blank" rel="noopener" class="btn-file">GitLab TRACK ↗</a>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div>
+            <div class="profile-role">Guia de Referência &amp; Pesquisador</div>
+            <h3>Dr. Henri Rossi Pinheiro</h3>
+            <div class="profile-inst">Meteorologia Sinótica &amp; Dinâmica Atmosférica</div>
+            <p>Autor do <em>TRACK User's Guide</em> em formato web, referência fundamental para configuração de experimentos de rastreamento de vórtices ciclônicos, ciclones e sistemas sinóticos na América do Sul e Hemisfério Sul.</p>
+          </div>
+          <div class="profile-actions">
+            <a href="https://henrirpinheiro.github.io/TRACK-Users-Guide/" target="_blank" rel="noopener" class="btn-file">TRACK User's Guide ↗</a>
+            <a href="http://lattes.cnpq.br/6374134004305862" target="_blank" rel="noopener" class="btn-file">Currículo Lattes ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="artigos">
+      <div class="section-header">
+        <h2>Artigos Metodológicos Fundamentais</h2>
+        <span>Referências Bibliográficas do TRACK</span>
+      </div>
+
+      <ul class="ref-list">
+        <li>
+          <span class="ref-title">Hodges, K. I. (1994). A General Method for Tracking Analysis and Its Application to Meteorological Data.</span>
+          <span class="ref-meta"><em>Monthly Weather Review</em>, 122(11), 2573–2586. — Apresenta a formulação original de segmentação de objetos, detecção de pontos de feição e otimização da função custo para rastreamento de sistemas meteorológicos.</span>
+        </li>
+        <li>
+          <span class="ref-title">Hodges, K. I. (1995). Feature Tracking on the Unit Sphere.</span>
+          <span class="ref-meta"><em>Monthly Weather Review</em>, 123(12), 3458–3465. — Estende o algoritmo para a geometria esférica utilizando norma geodésica e projeções azimutais para eliminar distorções em altas latitudes.</span>
+        </li>
+        <li>
+          <span class="ref-title">Hodges, K. I. (1996). Spherical Nonparametric Estimators Applied to the UGAMP Model Integration for AMIP.</span>
+          <span class="ref-meta"><em>Monthly Weather Review</em>, 124(12), 2914–2932. — Introduz os estimadores não-paramétricos esféricos (núcleos de Fisher) para cálculo de densidades espaciais de gênese, lise e trajetórias.</span>
+        </li>
+        <li>
+          <span class="ref-title">Hodges, K. I. (1999). Adaptive Constraints for Feature Tracking.</span>
+          <span class="ref-meta"><em>Monthly Weather Review</em>, 127(6), 1362–1373. — Define os limites regionais de deslocamento (<code style="font-size:0.85em">zone.dat</code>) e as restrições adaptativas de suavidade (<code style="font-size:0.85em">adapt.dat</code>) utilizadas no TRACK moderno.</span>
+        </li>
+        <li>
+          <span class="ref-title">Hoskins, B. J., &amp; Hodges, K. I. (2002 / 2005). New Perspectives on the Northern &amp; Southern Hemisphere Winter Storm Tracks.</span>
+          <span class="ref-meta"><em>Journal of the Atmospheric Sciences</em>, 59(6), 1041–1061 &amp; <em>Journal of Climate</em>, 18(20), 4108–4129. — Metodologia clássica de filtragem espectral T42 (remoção de ondas planetárias 0–5 + filtro de Hoskins) aplicada à vorticidade relativa.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section id="modulos">
+      <div class="section-header">
+        <h2>Módulos do Curso (./pages/)</h2>
+        <span id="contador-modulos">Verificando módulos disponíveis...</span>
+      </div>
+
+      <div class="modules-grid">
+        <a href="pages/modulo1_instalacao.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 01</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Instalação &amp; Compilação</h3>
+            <p>Preparação do WSL Ubuntu, compiladores C/Fortran, bibliotecas NetCDF, variáveis no <code style="font-size:0.8em">.bashrc</code> e compilação do <code style="font-size:0.8em">track.linux</code>.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo2_download_era5.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 02</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Dados ERA5 &amp; Conversão</h3>
+            <p>Download via Copernicus CDS em GRIB, organização de links simbólicos em <code style="font-size:0.8em">indat/</code> e conversão para NetCDF com CDO.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo3_configuracao.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 03</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Customização &amp; Arquivos .in</h3>
+            <p>Ajuste regional de <code style="font-size:0.8em">zone.dat</code> e <code style="font-size:0.8em">adapt.dat</code>, anatomia do <code style="font-size:0.8em">RUNDATIN</code>/<code style="font-size:0.8em">RSPLICE</code> e gerador interativo de arquivos <code style="font-size:0.8em">.in</code>.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo4_calculo_vor.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 04</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Cálculo de Vorticidade (VOR)</h3>
+            <p>Derivação de vorticidade relativa via superfícies B-spline (<code style="font-size:0.8em">SMOOPY</code>) a partir das componentes <code style="font-size:0.8em">U</code> e <code style="font-size:0.8em">V</code>.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo5_filtragem_espectral.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 05</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Filtragem Espectral (T42)</h3>
+            <p>Criação única da matriz de Cholesky, decomposição em harmônicos esféricos (<code style="font-size:0.8em">6–42</code>), filtro de Hoskins e grade Gaussiana.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo6_rodando_master.html" class="mod-card planned" data-fallback-ready="true">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 06</span>
+              <span class="mod-status status-soon">Verificando...</span>
+            </div>
+            <h3>Rodando o Master &amp; Trilhas</h3>
+            <p>Correção do wrapper local <code style="font-size:0.8em">RSH</code>, execução do <code style="font-size:0.8em">master</code>, parâmetros de controle e leitura de <code style="font-size:0.8em">ff_trs_neg/pos</code>.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo...</div>
+        </a>
+
+        <a href="pages/modulo7_automacao.html" class="mod-card planned" data-fallback-ready="false">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 07</span>
+              <span class="mod-status status-soon">Em breve</span>
+            </div>
+            <h3>Automação &amp; Multithread</h3>
+            <p>Processamento em lote de múltiplos anos e temporadas utilizando scripts Shell e execução paralela com sufixos <code style="font-size:0.8em">-f</code>.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo em ./pages/</div>
+        </a>
+
+        <a href="pages/modulo8_pos_processamento.html" class="mod-card planned" data-fallback-ready="false">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 08</span>
+              <span class="mod-status status-soon">Em breve</span>
+            </div>
+            <h3>Pós-processamento &amp; Mapas</h3>
+            <p>Utilização das rotinas <code style="font-size:0.8em">bb_stats.job</code> e ferramentas de pós-processamento do próprio TRACK.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo em ./pages/</div>
+        </a>
+
+        <a href="pages/modulo9_tools.html" class="mod-card planned" data-fallback-ready="false">
+          <div>
+            <div class="mod-top">
+              <span class="mod-num">MÓDULO 09</span>
+              <span class="mod-status status-soon">Em breve</span>
+            </div>
+            <h3>Ferramentas do TRACK</h3>
+            <p>Utilização das ferramentas de filtragam, geração de compostos e adição de campos extras pelo próprio TRACK.</p>
+          </div>
+          <div class="mod-footer">Aguardando arquivo em ./pages/</div>
+        </a>
+
+
+      </div>
+
+      
+    </section>
+    
+    <section id="arquivos">
+      <div class="section-header">
+        <h2>Arquivos Úteis &amp; Organização do Pacote</h2>
+        <span>./files/</span>
+      </div>
+
+      <div class="two-col">
+        <div class="card-box">
+          <h3>🗂️ Estrutura Recomendada do Diretório</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Mantenha a hierarquia abaixo para que todos os links relativos entre <code style="font-size:0.85em">home.html</code>, os módulos e os arquivos funcionem perfeitamente:</p>
+          <div class="tree-box"><span class="tree-dir">Guia_Track/</span>
+├── <span class="tree-file">home.html</span>                  <span class="tree-comment"># Página inicial (este arquivo)</span>
+├── <span class="tree-dir">files/</span>                     <span class="tree-comment"># Arquivos úteis (templates, scripts, etc.)</span>
+│   ├── <span class="tree-file">RUNDATIN.ERA5_VOR.in</span>
+│   ├── <span class="tree-file">RUN_AT.in</span>
+│   └── <span class="tree-file">zone.dat / adapt.dat</span>
+└── <span class="tree-dir">pages/</span>                     <span class="tree-comment"># Módulos interativos do curso</span>
+    ├── <span class="tree-file">modulo1_instalacao.html</span>
+    ├── <span class="tree-file">modulo2_download_era5.html</span>
+    ├── <span class="tree-file">modulo3_configuracao.html</span>
+    ├── <span class="tree-file">modulo4_calculo_vor.html</span>
+    ├── <span class="tree-file">modulo5_filtragem_espectral.html</span>
+    ├── <span class="tree-file">modulo6_rodando_master.html</span>
+    ├── <span class="tree-file">modulo7_automacao.html</span>
+    ├── <span class="tree-file">modulo8_pos_processamento.html</span>
+    └── <span class="tree-file">modulo9_tools.html</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Guia Prático do TRACK (v1.5.4) • Material de Apoio Didático • Estrutura local: <code>./Guia_Track/home.html</code>
+  </footer>
+
+  <script>
+    function ativarCard(card, disponivel) {
+      const badge = card.querySelector('.mod-status');
+      const footer = card.querySelector('.mod-footer');
+
+      if (disponivel) {
+        card.classList.remove('planned');
+        badge.className = 'mod-status status-ready';
+        badge.textContent = 'Disponível';
+        footer.textContent = 'Abrir módulo →';
+        card.onclick = null;
+      } else {
+        card.classList.add('planned');
+        badge.className = 'mod-status status-soon';
+        badge.textContent = 'Em breve';
+        footer.textContent = 'Aguardando arquivo em ./pages/';
+        card.onclick = function(e) {
+          e.preventDefault();
+        };
+      }
+    }
+
+    function testarArquivoLocal(url) {
+      return new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.onload = () => {
+          script.remove();
+          resolve(true);
+        };
+        script.onerror = () => {
+          script.remove();
+          resolve(false);
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function verificarModulos() {
+      const cards = Array.from(document.querySelectorAll('.mod-card'));
+      let disponiveis = 0;
+
+      await Promise.all(cards.map(async card => {
+        const url = card.getAttribute('href');
+        let ok = false;
+
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            const resp = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+            ok = resp.ok;
+          } catch {
+            ok = false;
+          }
+        } else {
+          ok = await testarArquivoLocal(url);
+        }
+
+        if (ok) disponiveis++;
+        ativarCard(card, ok);
+      }));
+
+      document.getElementById('contador-modulos').textContent =
+        `${disponiveis} de ${cards.length} módulos disponíveis`;
+    }
+
+    verificarModulos();
+  </script>
+</body>
+</html>
